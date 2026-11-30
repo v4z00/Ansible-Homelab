@@ -1,5 +1,10 @@
 # Changelog
 
+## s0.5.2 – Refresh checksums for Windows pilot notes
+
+Compose the profile with the Allgm 0.9.29 documentation update. No
+configuration changes are required.
+
 ## 0.5.1 – Windows-ready controller profile
 
 Composes the Homelab profile and its offline checks with Allgm 0.9.28.

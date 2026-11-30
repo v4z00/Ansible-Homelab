@@ -3,7 +3,7 @@
   "profile": "Homelab",
   "files": {
     "VERSION.txt": {
-      "sha256": "aba951626c8690ce493cbc8f018205bb468003f61fbf00fd3d3c71cebabc0177",
+      "sha256": "26e0ab83aa1ff6bd0ae3882787a92663aa19db128e1241ffc99375fb9ca0c121",
       "mode": "0644"
     },
     "bin/control.d/.versions/homelab.json": {
@@ -367,7 +367,7 @@
       "mode": "0644"
     },
     "descriptions/releases/homelab.md": {
-      "sha256": "ce98a879ddb5b10b17c9db7ae8a7e6a4184c614cd213de19a6bf76f8ad2d879b",
+      "sha256": "7c83482c1a8fb67425beb3a0b4ab5f0b40fcba4064728fe3e5d83b67dad0695f",
       "mode": "0644"
     },
     "descriptions/roles/roles__openwrt_mac_vlans.md": {
@@ -599,7 +599,7 @@
       "mode": "0644"
     },
     "update_check/integrity.json": {
-      "sha256": "dd95511e61aac24c1137ed5986c6d6ab744708ea3e021eb0970ae9a1d5f3750e",
+      "sha256": "d805ee488a62a5dcc738b1de88ff1d6917593f51fa4fd2ee97517ab78acec90a",
       "mode": "0644"
     },
     "update_check/manifests/controller_basis.json": {
@@ -615,7 +615,7 @@
       "mode": "0644"
     },
     "update_check/release.json": {
-      "sha256": "3c89b09a241381fbba0cdcdd015df3f32d2b1be443e10c275fcbedc000195537",
+      "sha256": "7d7fda814e2d036a1e40cefdaff1ecaaee77e52250a91725f758bb4ce36913d6",
       "mode": "0644"
     },
     "update_check/settings_catalog.json": {
