@@ -367,7 +367,7 @@
       "mode": "0644"
     },
     "descriptions/releases/homelab.md": {
-      "sha256": "4eda5bfaf072242949e67bbcea6ea07938f6664930918e86c6de952e2e9e17d9",
+      "sha256": "ce98a879ddb5b10b17c9db7ae8a7e6a4184c614cd213de19a6bf76f8ad2d879b",
       "mode": "0644"
     },
     "descriptions/roles/roles__openwrt_mac_vlans.md": {
@@ -599,15 +599,15 @@
       "mode": "0644"
     },
     "update_check/integrity.json": {
-      "sha256": "155bdb5e1ae8fbaccbbd6e76f83400f5e8261154693d7e34ee023ca37f2f025a",
+      "sha256": "dd95511e61aac24c1137ed5986c6d6ab744708ea3e021eb0970ae9a1d5f3750e",
       "mode": "0644"
     },
     "update_check/manifests/controller_basis.json": {
-      "sha256": "196e6e4e8a6554ff9e75ca5803bfbdfac574f5c231b89709f35b89859aab96ee",
+      "sha256": "f6615c80451a0c78f4ee4acc982fe7a09bfbc08f8366b55b0a5573ba96dc4574",
       "mode": "0644"
     },
     "update_check/manifests/tls_tasks.json": {
-      "sha256": "189b50e4c66e01b6cdaaca76f52731cc176876bf0f5f5aa91716b1113b741a1b",
+      "sha256": "fb215262f8185a03e2af6fe521b329b6b06e4ca046b37cd1036faf9cd4c13b26",
       "mode": "0644"
     },
     "update_check/profile.json": {
@@ -615,7 +615,7 @@
       "mode": "0644"
     },
     "update_check/release.json": {
-      "sha256": "0c43e6eeada48e7372081558f053905a089f5cbb1da724ffacdc76867304bba6",
+      "sha256": "3c89b09a241381fbba0cdcdd015df3f32d2b1be443e10c275fcbedc000195537",
       "mode": "0644"
     },
     "update_check/settings_catalog.json": {

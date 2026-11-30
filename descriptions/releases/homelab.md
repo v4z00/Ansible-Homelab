@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1 – Windows-ready controller profile
+
+Composes the Homelab profile and its offline checks with Allgm 0.9.28.
+The update makes the shared Windows tooling available. To prepare WinRM and
+SSH password hashing on an existing controller, run `bin/setup-runtime`.
+Windows deployments remain opt-in for each host and use private inventory
+settings and the matching signed library where required.
+
 ## s0.5.1 – Verify the composed Windows manifest offline
 
 The Homelab checker now seals the Windows foundation manifest from Allgm in
