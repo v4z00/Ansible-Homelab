@@ -1,5 +1,10 @@
 # Changelog
 
+## s0.5.4 – Refresh the composed job reporting checks
+
+Seal the shared systemd profile support from Allgm 0.9.33.
+Existing site settings carry forward.
+
 ## 0.5.3 – Compose with the shared Windows baseline
 
 Update the Homelab command catalog and offline verification data for
