@@ -1,6 +1,6 @@
 # Changelog
 
-## s0.5.3 – Compose with the shared Windows baseline
+## 0.5.3 – Compose with the shared Windows baseline
 
 Update the Homelab command catalog and offline verification data for
 Allgm 0.9.32. The shared `windows-base` and `base-all` commands are available
