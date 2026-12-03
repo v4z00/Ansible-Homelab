@@ -142,7 +142,12 @@
                   months.setdefault((created.year, created.month), folder.name)
           return keep | set(weeks.values()) | set(months.values())
 
+      def require_private(path):
+          if path.stat().st_mode & 0o077:
+              raise RuntimeError('Backup-Ziel erlaubt Zugriff fuer Gruppe oder Andere: ' + str(path))
+
       def run(config):
+          os.umask(0o077)
           root = safe(config['root'])
           stage = Path(config['stage']).resolve(strict=True)
           host, kind = config['host'], config['kind']
@@ -179,9 +184,11 @@
               identifier = 'controller-auto-' + now.strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:12]
               partial = destination / ('.partial-' + identifier)
               final = destination / identifier
-              partial.mkdir()
+              partial.mkdir(mode=0o700)
+              require_private(partial)
               for name in files:
                   shutil.copyfile(stage / name, partial / name)
+                  require_private(partial / name)
                   if digest(partial / name) != checksums[name]:
                       raise RuntimeError('Pruefsumme stimmt nicht: ' + name)
               record = {'owner': OWNER, 'host': host, 'kind': kind, 'id': identifier,
@@ -190,6 +197,7 @@
                   json.dump(record, stream, indent=2)
                   stream.flush()
                   os.fsync(stream.fileno())
+              require_private(partial / 'manifest.json')
               mount_check(root)
               publish_attempts = publish(root, partial, final)
               records = []
@@ -213,10 +221,17 @@
                   (folder / 'manifest.json').unlink()
                   remove_empty(folder)
                   removed.append(folder.name)
+              receipt = os.environ.get('ANSIBLE_BACKUP_RECEIPT')
+              if receipt:
+                  flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW
+                  with os.fdopen(os.open(receipt, flags, 0o600), 'a') as stream:
+                      stream.write('published\n')
               print(json.dumps({'backup': str(final), 'publish_attempts': publish_attempts, 'removed': removed, 'protected': protected}))
 
       if __name__ == '__main__':
           run(json.loads(sys.argv[1]))
+  environment:
+    ANSIBLE_BACKUP_RECEIPT: "{{ lookup('ansible.builtin.env', 'ANSIBLE_BACKUP_RECEIPT') }}"
   delegate_to: localhost
   become: false
   vars:

@@ -1,5 +1,9 @@
 # Changelog
 
+## s0.5.5 – Verify archive publication before reporting backup success
+
+Backup previews honor the supplied inventory and limit. A backup run reports success only after publishing an archive. New archives require restricted destination permissions. The Linux fetch uses the same escalation as archive creation.
+
 ## 0.5.4 – Refresh the composed job reporting checks
 
 Seal the shared systemd profile support from Allgm 0.9.33.
