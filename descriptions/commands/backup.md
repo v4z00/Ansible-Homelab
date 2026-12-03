@@ -89,7 +89,7 @@ bereits gespeicherten Ergebnisse abfragen.
   "source_hashes": {
     "bin/control.d/backup.json": "da3baa21b4a41986dfda5380d273cb177b7158df5a1e829796644f9c3fd6a4f8",
     "bin/control.d/backup.sh": "64a2959ac44fce911cf8726d05de0e080841789ce38fddba80a80a2577c7549b",
-    "playbooks/backup/run_ansible_backup.sh": "91c395e5f97a5632d94c3d521e8d5a98c40647ee87ffd6765d494c6f460af750"
+    "playbooks/backup/run_ansible_backup.sh": "24e53d3706355164daa961c00deff27a417836343d64ace70ab32c47b9a94b4a"
   },
   "i18n": {
     "de": {

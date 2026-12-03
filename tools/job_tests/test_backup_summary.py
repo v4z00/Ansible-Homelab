@@ -106,7 +106,8 @@ exit 0
         result = self.run_cycle('--check')
         self.assertEqual(result.returncode, 0)
         trace = self.trace.read_text()
-        self.assertEqual(trace.count('--check'), 7)
+        self.assertEqual(trace.count('--list-hosts'), 7)
+        self.assertNotIn('play ', trace)
         self.assertNotIn('captured ', trace)
         self.assertNotIn('notify.yml', trace)
 

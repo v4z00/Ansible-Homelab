@@ -26,9 +26,10 @@ work_dir=$(mktemp -d) || exit 1
 trap 'rm -rf -- "${work_dir}"' EXIT
 
 preview=false
-for arg in "${EXTRA_ARGS[@]}"; do
-    case "$arg" in
-        -C|--check|--list-hosts|--list-tasks|--list-tags|--syntax-check) preview=true ;;
+for i in "${!EXTRA_ARGS[@]}"; do
+    case "${EXTRA_ARGS[i]}" in
+        -C|--check) preview=true; EXTRA_ARGS[i]=--list-hosts ;;
+        --list-hosts|--list-tasks|--list-tags|--syntax-check) preview=true ;;
     esac
 done
 
