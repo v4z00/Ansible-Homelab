@@ -107,7 +107,7 @@ Beschreibung und Quellhashs gemeinsam pruefen. Die Datenbank ist nur Cache.
   "source_hashes": {
     "bin/control.d/openwrt-channel.json": "017640728e10559d235d401e623be20e73376b3be238e1ed14be145b6b3d96dc",
     "bin/control.d/openwrt-channel.sh": "63663d2e81499b25870ffcaa8b938518455f1525520c81b0a1358e4f7265c459",
-    "lib/control/helpers.sh": "0def3730236d7127d5bb4ea8419d5b0544f69c01d8b64edd034b6fc895af4aba"
+    "lib/control/helpers.sh": "3fe74b07fd5adca3749f315e7cf12c117a6b0c5723186c863166fbb05c5848e9"
   },
   "i18n": {
     "de": {

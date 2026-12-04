@@ -1,0 +1,8 @@
+---
+profile: production
+warn_list:
+  - name[casing]
+  - name[play]
+  - var-naming[no-role-prefix]
+  - yaml[indentation]
+  - yaml[line-length]

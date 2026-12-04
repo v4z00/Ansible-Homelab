@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-source_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+source_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 allgm="$source_dir/../Ansible-Allgm"
 if [ ! -d "$allgm" ] && [ -d "$source_dir/../Allgm" ]; then allgm="$source_dir/../Allgm"; fi
 if [ "${1:-}" = --allgm ]; then

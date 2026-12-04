@@ -1,5 +1,8 @@
 ---
 zsh_target_user: root
 zsh_target_home: /root
-zsh_oh_my_zsh_install_url: https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh
+zsh_oh_my_zsh_commit: bb9193fa45531ff70a9beb969ddca40d5f3c8cb3
+zsh_oh_my_zsh_installer_sha256: 3f9f1b6269deddc51cdcab2a689f54821e6e62c24401f970de4bfafad328b2ef
+zsh_oh_my_zsh_install_url: "https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/{{ zsh_oh_my_zsh_commit }}/tools/install.sh"
 zsh_powerlevel10k_repo: https://github.com/romkatv/powerlevel10k.git
+zsh_powerlevel10k_version: 50a35cc8d9f1488d18fb8aea6cddcfc31189cc9f
