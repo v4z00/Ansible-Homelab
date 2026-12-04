@@ -107,7 +107,7 @@ Beschreibung und Quellhashs gemeinsam pruefen. Die Datenbank ist nur Cache.
   "source_hashes": {
     "bin/control.d/zfs-optimize.json": "398c2e116bc0aee403db563b2632cdf64279b2b21199a88ce755884afb89f5ba",
     "bin/control.d/zfs-optimize.sh": "bc7f8bf1fec1bd79fb598dc25e529b7c27b29815b95a207459acb0a7a908b7b0",
-    "lib/control/helpers.sh": "a91267b660368e4c24dc8e257378876607b0e5333128456323c3c21cbda68a87"
+    "lib/control/helpers.sh": "0def3730236d7127d5bb4ea8419d5b0544f69c01d8b64edd034b6fc895af4aba"
   },
   "i18n": {
     "de": {

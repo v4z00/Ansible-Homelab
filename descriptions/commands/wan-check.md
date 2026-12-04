@@ -109,9 +109,9 @@ Beschreibung und Quellhashs gemeinsam pruefen. Die Datenbank ist nur Cache.
     "lib/control/helpers.sh"
   ],
   "source_hashes": {
-    "bin/control.d/wan-check.json": "1b4010d9d0b305495f87a31fc0125f94738927b850db646825acc7e07f94b443",
+    "bin/control.d/wan-check.json": "81d7522091b9c14070d3b1f5050b0482db2cf67bf97d5b05cd4f65358088987f",
     "bin/control.d/wan-check.sh": "9472479a83968191564215494fdde4fce3530f0a41e918c61e46b37bf0ba411e",
-    "lib/control/helpers.sh": "a91267b660368e4c24dc8e257378876607b0e5333128456323c3c21cbda68a87"
+    "lib/control/helpers.sh": "0def3730236d7127d5bb4ea8419d5b0544f69c01d8b64edd034b6fc895af4aba"
   },
   "i18n": {
     "de": {
