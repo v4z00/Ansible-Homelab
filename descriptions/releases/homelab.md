@@ -1,5 +1,11 @@
 # Changelog
 
+## s0.5.5 – 2026-12-04 – Continuous integration
+
+CI checks the profile with the shared Allgm roles on Ubuntu and Debian 12/13.
+The local OpenWrt package-list staging file uses mode 0600. No update steps
+are required.
+
 ## s0.5.5 – Verify archive publication before reporting backup success
 
 Backup previews honor the supplied inventory and limit. A backup run reports success only after publishing an archive. New archives require restricted destination permissions. The Linux fetch uses the same escalation as archive creation.

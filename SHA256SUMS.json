@@ -163,7 +163,7 @@
       "mode": "0755"
     },
     "configure_server_BASE.sh": {
-      "sha256": "589e2b70b90594ca8e18e8e25c216080511a2fb50b9a2c753a9d61676cc90d8c",
+      "sha256": "8c66a93083ace77564e200185cfc4fce3bde0dc35823e28fbfd58b2e7aabe079",
       "mode": "0755"
     },
     "controller-overlay.json": {
@@ -183,7 +183,7 @@
       "mode": "0644"
     },
     "descriptions/commands/backup.md": {
-      "sha256": "111894ed9740b87ed837a0e676dbfe28e21c080f8c93015971d37773a4974f99",
+      "sha256": "cbc266a6dd45b9d77d5642a4cedf44c9e43bf3343ba333535f79055a91873003",
       "mode": "0644"
     },
     "descriptions/commands/controller-backup.md": {
@@ -287,7 +287,7 @@
       "mode": "0644"
     },
     "descriptions/playbooks/playbooks__backup__backup_openwrt.md": {
-      "sha256": "01a5655efe162a035a6ad85e88031553e9f02d541b30fd06d6c11dcf5a44d824",
+      "sha256": "53f1ea7bb3aaa722d0ec9a932eb46bfcb2977b83c91eb17a5549b7f517c87a08",
       "mode": "0644"
     },
     "descriptions/playbooks/playbooks__backup__backup_proxmox_root.md": {
@@ -367,7 +367,7 @@
       "mode": "0644"
     },
     "descriptions/releases/homelab.md": {
-      "sha256": "e6b3e66be4634eb59a47d935a6dd5d8e658f324a645519a7a73f8cae75d927a2",
+      "sha256": "7ffd96960c3480b8e09c5630bdab1c4b48d1b73fc935b57803a2e60b753e3bd1",
       "mode": "0644"
     },
     "descriptions/roles/roles__openwrt_mac_vlans.md": {
@@ -387,11 +387,11 @@
       "mode": "0644"
     },
     "install-controller": {
-      "sha256": "466962b6f6632eaaca4dfd879f068b85dd9f790417fe2ee4e50afeeb34d9fb1c",
+      "sha256": "210e7e3c267b5f5a00fcf5918dc36bb09fa089849657dc036305cb6af3cb88b4",
       "mode": "0755"
     },
     "install.sh": {
-      "sha256": "ab17a86e0bfd3511644b8afb09aa182ca8d478fe7ab585f5d71d3df6f6a0b5ed",
+      "sha256": "388c3a95f399c81d442b9047cb7dd6365c96cb17f57770011cdd98f836488a86",
       "mode": "0755"
     },
     "playbooks/backup/archive_legacy.yml": {
@@ -423,7 +423,7 @@
       "mode": "0644"
     },
     "playbooks/backup/backup_openwrt.yml": {
-      "sha256": "337d239b34a66e0197badd6cc099b46f78d269fd8acc081889f1d6817a9e0147",
+      "sha256": "adca79997599946041e493682856f83230508672961d1bc6c76f275b53f88e42",
       "mode": "0644"
     },
     "playbooks/backup/backup_proxmox_root.yml": {
@@ -439,7 +439,7 @@
       "mode": "0644"
     },
     "playbooks/backup/run_ansible_backup.sh": {
-      "sha256": "24e53d3706355164daa961c00deff27a417836343d64ace70ab32c47b9a94b4a",
+      "sha256": "2630d12ff66aefcd5484e92255b98bc5e0ac6e5ce51a35149f4a4ac46b138093",
       "mode": "0755"
     },
     "playbooks/backup/tasks/commit.yml": {
