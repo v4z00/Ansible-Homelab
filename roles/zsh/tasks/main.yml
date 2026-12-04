@@ -5,21 +5,89 @@
     state: present
     update_cache: true
 
-- name: Oh My Zsh unbeaufsichtigt installieren
-  ansible.builtin.shell:
-    cmd: >-
-      sh -c "$(curl -fsSL {{ ((tls_validate_certs | default({})).get('zsh_installer_download', tls_validate_certs_default | default(true)) | bool) | ternary('', '--insecure') }} {{ zsh_oh_my_zsh_install_url | quote }})"
-      "" --unattended
-    creates: "{{ zsh_target_home }}/.oh-my-zsh"
+- name: Vorhandene Oh-My-Zsh-Installation prüfen
+  ansible.builtin.stat:
+    path: "{{ zsh_target_home }}/.oh-my-zsh"
+    get_checksum: false
+    get_mime: false
+  register: zsh_oh_my_zsh_state
 
-- name: Powerlevel10k installieren
-  ansible.builtin.git:
-    repo: "{{ zsh_powerlevel10k_repo }}"
-    dest: "{{ zsh_target_home }}/.oh-my-zsh/custom/themes/powerlevel10k"
-    depth: 1
-    update: true
-  environment:
-    GIT_SSL_NO_VERIFY: "{{ ((tls_validate_certs | default({})).get('zsh_theme_clone', tls_validate_certs_default | default(true)) | bool) | ternary('false', 'true') }}"
+- name: Oh My Zsh unbeaufsichtigt installieren
+  become: true
+  become_user: root
+  when:
+    - not zsh_oh_my_zsh_state.stat.exists
+    - not ansible_check_mode
+  vars:
+    zsh_installer_validate_certs: >-
+      {{ (tls_validate_certs | default({})).get('zsh_installer_download',
+          tls_validate_certs_default | default(true)) is not sameas false }}
+  block:
+    - name: Commit und Prüfsumme des Oh-My-Zsh-Installers prüfen
+      ansible.builtin.assert:
+        that:
+          - zsh_oh_my_zsh_commit is match('^[a-f0-9]{40}$')
+          - zsh_oh_my_zsh_commit in (zsh_oh_my_zsh_install_url | urlsplit('path')).split('/')
+          - zsh_oh_my_zsh_installer_sha256 is match('^[a-f0-9]{64}$')
+        fail_msg: Der Oh-My-Zsh-Installer benötigt eine Commit-gebundene URL und einen SHA-256-Hash.
+
+    - name: Vor deaktivierter TLS-Prüfung beim Installer-Download warnen
+      ansible.builtin.debug:
+        msg: "WARNUNG: TLS-Zertifikatsprüfung für den Oh-My-Zsh-Installer deaktiviert."
+      when: not zsh_installer_validate_certs
+
+    - name: Temporäre Datei für den Oh-My-Zsh-Installer anlegen
+      ansible.builtin.tempfile:
+        state: file
+        prefix: ansible-oh-my-zsh-
+      register: zsh_oh_my_zsh_installer
+
+    - name: Oh-My-Zsh-Installer mit SHA-256-Prüfung laden
+      ansible.builtin.get_url:
+        url: "{{ zsh_oh_my_zsh_install_url }}"
+        dest: "{{ zsh_oh_my_zsh_installer.path }}"
+        checksum: "sha256:{{ zsh_oh_my_zsh_installer_sha256 }}"
+        validate_certs: "{{ zsh_installer_validate_certs }}"
+        owner: root
+        mode: '0700'
+
+    - name: Geprüften Oh-My-Zsh-Installer ausführen
+      ansible.builtin.command:
+        argv: [/bin/sh, "{{ zsh_oh_my_zsh_installer.path }}", --unattended]
+        creates: "{{ zsh_target_home }}/.oh-my-zsh"
+  always:
+    - name: Temporären Oh-My-Zsh-Installer löschen
+      ansible.builtin.file:
+        path: "{{ zsh_oh_my_zsh_installer.path }}"
+        state: absent
+      when: zsh_oh_my_zsh_installer.path is defined
+
+- name: Powerlevel10k bereitstellen
+  vars:
+    zsh_theme_validate_certs: >-
+      {{ (tls_validate_certs | default({})).get('zsh_theme_clone',
+          tls_validate_certs_default | default(true)) is not sameas false }}
+  block:
+    - name: Powerlevel10k-Version prüfen
+      ansible.builtin.assert:
+        that: zsh_powerlevel10k_version is match('^([a-f0-9]{40})?$')
+        fail_msg: zsh_powerlevel10k_version muss eine vollständige Commit-SHA oder ein leerer String sein.
+
+    - name: Vor deaktivierter TLS-Prüfung beim Theme-Clone warnen
+      ansible.builtin.debug:
+        msg: "WARNUNG: TLS-Zertifikatsprüfung für den Powerlevel10k-Clone deaktiviert."
+      when: not zsh_theme_validate_certs
+
+    - name: Powerlevel10k installieren
+      ansible.builtin.git:
+        repo: "{{ zsh_powerlevel10k_repo }}"
+        dest: "{{ zsh_target_home }}/.oh-my-zsh/custom/themes/powerlevel10k"
+        depth: 1
+        version: "{{ zsh_powerlevel10k_version or omit }}"
+        # Fetch the pinned commit even if it is no longer the default branch tip.
+        refspec: "{{ zsh_powerlevel10k_version or omit }}"
+        update: "{{ zsh_powerlevel10k_version | length > 0 }}"
+      environment: "{{ {} if zsh_theme_validate_certs else {'GIT_SSL_NO_VERIFY': '1'} }}"
 
 - name: Zsh-Konfiguration ausrollen
   ansible.builtin.template:

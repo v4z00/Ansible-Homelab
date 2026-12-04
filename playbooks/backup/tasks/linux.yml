@@ -70,7 +70,7 @@
         flat: true
         fail_on_missing: true
         validate_checksum: true
-      become: false
+      become: true
 
     - name: Sicherung prüfen und auf SMB übernehmen
       ansible.builtin.include_tasks: commit.yml

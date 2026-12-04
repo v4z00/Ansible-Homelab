@@ -1,5 +1,13 @@
 # Changelog
 
+## s0.5.6 – Verify archive publication before reporting backup success
+
+Backup previews honor the supplied inventory and limit. A backup run reports success only after publishing an archive. New archives require restricted destination permissions. The Linux fetch uses the same escalation as archive creation.
+
+Zsh deployments verify TLS by default and report explicit opt-outs. Fresh Oh My Zsh installations use a commit-pinned installer verified with SHA-256. Powerlevel10k checks out a pinned commit. Custom Oh My Zsh installer URLs must include the commit in their path and use a matching SHA-256. [Zsh configuration](../playbooks/playbooks__zsh.md)
+
+Zsh-Deployments prüfen TLS standardmäßig und melden explizite Ausnahmen. Neuinstallationen von Oh My Zsh verwenden einen per Commit und SHA-256 geprüften Installer. Powerlevel10k verwendet einen festen Commit. Eigene Installer-URLs benötigen den Commit im Pfad und die passende SHA-256-Prüfsumme. [Zsh-Konfiguration](../playbooks/playbooks__zsh.md#parameter-und-maschinenlesbarer-vertrag)
+
 ## 0.5.5 – SSH-signed releases
 
 Require release tag verification before downloading controller updates.

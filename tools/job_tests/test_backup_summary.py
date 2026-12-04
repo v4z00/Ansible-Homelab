@@ -27,25 +27,38 @@ record_control_failure() { echo "recorded-failure $*" >> "$TRACE"; }
 ''')
         fake = self.root / 'bin'
         fake.mkdir()
-        (fake / 'ansible').write_text('''#!/bin/sh
-if [ "$1" = "$MISSING_GROUP" ]; then echo '  hosts (0):'; else printf '  hosts (1):\\n    fixture\\n'; fi
-''')
         (fake / 'ansible-playbook').write_text('''#!/bin/sh
+case " $* " in
+  *" --list-hosts "*)
+    echo "inventory $*" >> "$TRACE"
+    case "$1" in
+      *"/backup_fstab.yml"|*"/backup_scripte.yaml")
+        if [ -n "$MISSING_GROUP" ]; then echo '  hosts (0):'; exit 0; fi ;;
+    esac
+    case " $* " in
+      *" --limit missing "*) echo '  hosts (0):'; exit 0 ;;
+    esac
+    printf '  hosts (1):\n    fixture\n'
+    exit 0 ;;
+esac
 echo "play $*" >> "$TRACE"
 case "$1" in *"$FAIL_PLAYBOOK") [ -z "$FAIL_PLAYBOOK" ] || exit 17;; esac
+if [ -n "$ANSIBLE_BACKUP_RECEIPT" ] && [ -z "$SKIP_PUBLICATION" ]; then
+  echo published >> "$ANSIBLE_BACKUP_RECEIPT"
+fi
 exit 0
 ''')
         for file in fake.iterdir():
             file.chmod(0o700)
         self.trace = self.root / 'trace'
-        self.env = dict(os.environ, PATH=str(fake) + os.pathsep + os.environ['PATH'], TRACE=str(self.trace), MISSING_GROUP='', FAIL_PLAYBOOK='')
+        self.env = dict(os.environ, PATH=str(fake) + os.pathsep + os.environ['PATH'], TRACE=str(self.trace), MISSING_GROUP='', FAIL_PLAYBOOK='', SKIP_PUBLICATION='')
 
     def central(self):
         (self.root / 'config').mkdir()
         (self.root / 'config/script_jobs_controller.json').write_text(json.dumps({'database': str(self.root / 'controller.db')}))
 
-    def run_cycle(self):
-        return subprocess.run(['bash', str(self.script), '--limit', 'fixture'], env=self.env, capture_output=True, text=True)
+    def run_cycle(self, *args):
+        return subprocess.run(['bash', str(self.script), *(args or ('--limit', 'fixture'))], env=self.env, capture_output=True, text=True)
 
     def test_configured_controller_captures_backups_without_extra_notification(self):
         self.central()
@@ -71,6 +84,32 @@ exit 0
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertEqual(self.trace.read_text().count('recorded-failure '), 2)
         self.assertNotIn('notify.yml', self.trace.read_text())
+
+    def test_empty_limit_uses_same_inventory_and_never_runs_the_backups(self):
+        self.central()
+        result = self.run_cycle('-i', 'alternate.yml', '--limit', 'missing')
+        self.assertEqual(result.returncode, 1)
+        trace = self.trace.read_text()
+        self.assertEqual(trace.count('-i alternate.yml --limit missing --list-hosts'), 7)
+        self.assertNotIn('captured ', trace)
+
+    def test_successful_process_without_publication_is_reported_as_failure(self):
+        self.central()
+        self.env['SKIP_PUBLICATION'] = '1'
+        result = self.run_cycle()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('Kein veroeffentlichtes Archiv', result.stdout)
+        self.assertEqual(self.trace.read_text().count('recorded-failure '), 7)
+
+    def test_check_runs_without_publication_or_notification(self):
+        self.central()
+        result = self.run_cycle('--check')
+        self.assertEqual(result.returncode, 0)
+        trace = self.trace.read_text()
+        self.assertEqual(trace.count('--list-hosts'), 7)
+        self.assertNotIn('play ', trace)
+        self.assertNotIn('captured ', trace)
+        self.assertNotIn('notify.yml', trace)
 
     def test_legacy_notification_remains_until_controller_setup(self):
         result = self.run_cycle()
