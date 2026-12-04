@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.5 – SSH-signed releases
+
+Require release tag verification before downloading controller updates.
+
 ## 0.5.4 – Refresh the composed job reporting checks
 
 Seal the shared systemd profile support from Allgm 0.9.33.

@@ -2,39 +2,27 @@
 
 ## Quick install
 
-For Debian 12 and 13. The initial fetch needs `curl`, CA certificates and, for the commands below, `sudo`. On a minimal system, run `apt-get update && apt-get install -y ca-certificates curl sudo` as root first.
+Provision the trusted bootstrap and per-module release keys on Debian 12 or 13. The bootstrap verifies the SSH-signed releases and then checks their SHA-256 manifests. It records the installed modules in `versions.txt`. [Provisioning and signed releases](https://github.com/v4z00/Ansible-Allgm/blob/main/descriptions/configurations/signed-releases.md)
 
-On an empty controller the command also retrieves and installs Allgm.
-
-```bash
-(set -o pipefail; curl -qfsSL --proto "=https" --proto-redir "=https" "https://raw.githubusercontent.com/v4z00/Ansible-Homelab/main/install.sh" | sudo bash)
+```sh
+sudo /usr/bin/python3 -I -B /usr/local/lib/ansible-controller/tools/release_bootstrap.py --profile Homelab --lang en
 ```
-
-The installer verifies the SHA-256 manifests, prepares `/root/ansible` and records the HTTPS origins in local `versions.txt`.
-
-On a new controller the installer suggests a language from the locale. Press Enter to accept or type `de` or `en`. For an unattended installation, pass `--lang de` or `--lang en` to the installer (after `sudo bash -s --` in the pipe command). An existing controller keeps its local choice. Without an explicit setting it continues to use German.
 
 ## Install from a checkout
 
-Clone both public repositories from main anonymously over HTTPS. The installer adds the Homelab row to local `versions.txt`. Leave the fourth token-file field empty for both Allgm and Homelab.
-
-On fresh Debian 12/13, keep the checkout outside `/root/ansible` alongside Allgm. Run as root from this repository. The installer adds missing Debian packages through APT, prepares Ansible and initializes local starter files only for an empty target.
-
-```sh
-./install-controller --target /root/ansible
-```
+Provide a verified source as a Git bundle containing the signed tag, using `--bundle NAME=PATH` for each supplied module. The provisioned bootstrap creates its own checkout of the verified commit before running the installer.
 
 ## Adopt an existing controller
 
-If `/root/ansible/bin/control` exists, keep the checkout separate. Preview from this repository first and compare local code changes marked for replacement. Use the displayed plan hash only after review.
+Review the preview and use its exact plan hash. Provide all previously registered modules when running the bootstrap.
 
 ```sh
-./install-controller --target /root/ansible --update
-./install-controller --target /root/ansible --update --apply PLAN_SHA256
+sudo /usr/bin/python3 -I -B /usr/local/lib/ansible-controller/tools/release_bootstrap.py --profile Homelab --update
+sudo /usr/bin/python3 -I -B /usr/local/lib/ansible-controller/tools/release_bootstrap.py --profile Homelab --update --apply PLAN_SHA256
 /root/ansible/bin/control update-check --remote
 ```
 
-Inventory, local group/host variables and files outside the listed code paths are preserved. The installer prints a backup ID. Before the next code change restore with `./install-controller --target /root/ansible --rollback BACKUP_ID`.
+The installer preserves inventory, site variables and local files and reports a rollback ID. Use `/root/ansible/bin/control update-check --rollback BACKUP_ID` to restore the previous controller code.
 
 ## Local extensions
 
@@ -61,41 +49,27 @@ In the development checkout, enable Git hooks once with `git config core.hooksPa
 
 ## Schnellinstallation
 
-Für Debian 12 und 13. Für den ersten Abruf müssen `curl`, CA-Zertifikate und für die gezeigten Aufrufe `sudo` verfügbar sein. Fehlende Startwerkzeuge auf einem Minimalsystem als root mit `apt-get update && apt-get install -y ca-certificates curl sudo` installieren.
+Auf Debian 12 oder 13 zuerst den vertrauenswürdigen Bootstrap und die Schlüssel für die eingesetzten Module bereitstellen. Der Bootstrap prüft die SSH-signierten Releases und anschließend die SHA-256-Manifeste. Die installierten Module stehen in `versions.txt`. [Vertrauensbasis und signierte Releases](https://github.com/v4z00/Ansible-Allgm/blob/main/descriptions/configurations/signed-releases.md)
 
-Auf einem leeren Controller beschafft und installiert dieser Aufruf auch Allgm.
-
-```bash
-(set -o pipefail; curl -qfsSL --proto "=https" --proto-redir "=https" "https://raw.githubusercontent.com/v4z00/Ansible-Homelab/main/install.sh" | sudo bash)
+```sh
+sudo /usr/bin/python3 -I -B /usr/local/lib/ansible-controller/tools/release_bootstrap.py --profile Homelab --lang de
 ```
-
-Der Installer prüft die SHA-256-Manifeste vor der Installation, richtet `/root/ansible` ein und trägt die HTTPS-Origins in die lokale `versions.txt` ein.
-
-Bei der Erstinstallation schlägt der Installer die Sprache aus der Locale vor. Enter übernimmt den Vorschlag, `de` oder `en` wählt die Sprache. Für unbeaufsichtigte Installationen `--lang de` oder `--lang en` übergeben (beim Pipe-Aufruf nach `sudo bash -s --`). Bei bestehenden Controllern bleibt die lokale Auswahl erhalten. Ohne Eintrag gilt dort weiterhin Deutsch.
 
 ## Installation aus einem Checkout
 
-Beide öffentlichen Repos auf dem Controller anonym über HTTPS von `main`
-klonen. Der Installer ergänzt die lokale `versions.txt` um die Homelab-Zeile.
-Bei Allgm und Homelab bleibt das letzte Feld für den Token-Dateipfad leer.
-
-Auf einem frischen Debian 12/13 den Checkout außerhalb von `/root/ansible` ablegen und Allgm daneben bereitstellen. Aus diesem Repo als root starten. Der Installer ergänzt fehlende Debian-Pakete über APT, richtet die Ansible-Laufzeit ein und legt bei leerem Ziel lokale Startdateien an.
-
-```sh
-./install-controller --target /root/ansible
-```
+Eine Offline-Quelle als Git-Bundle mit signiertem Tag über `--bundle NAME=PFAD` bereitstellen. Der provisionierte Bootstrap startet den Installer aus einer frisch erstellten Arbeitskopie des geprüften Commits.
 
 ## Bestehenden Controller übernehmen
 
-Bei einem bestehenden `/root/ansible/bin/control` den Checkout getrennt ablegen. Aus diesem Repo zuerst die Vorschau aufrufen und die zum Ersetzen markierten lokalen Codeänderungen vergleichen. Den angezeigten Plan-Hash erst nach Prüfung einsetzen.
+Die Vorschau prüfen und ihren Plan-Hash übernehmen. Beim Bootstrap alle bereits registrierten Module mitgeben.
 
 ```sh
-./install-controller --target /root/ansible --update
-./install-controller --target /root/ansible --update --apply PLAN_SHA256
+sudo /usr/bin/python3 -I -B /usr/local/lib/ansible-controller/tools/release_bootstrap.py --profile Homelab --update
+sudo /usr/bin/python3 -I -B /usr/local/lib/ansible-controller/tools/release_bootstrap.py --profile Homelab --update --apply PLAN_SHA256
 /root/ansible/bin/control update-check --remote
 ```
 
-Inventory, lokale Gruppen- und Hostvariablen sowie eigene Dateien außerhalb der angezeigten Codepfade bleiben erhalten. Der Installer gibt eine Sicherungskennung aus. Der Rückweg vor dem nächsten Codewechsel lautet `./install-controller --target /root/ansible --rollback SICHERUNGSKENNUNG`.
+Der Installer erhält Inventory, Standortvariablen und lokale Dateien und meldet eine Sicherungskennung. Den älteren Controllercode mit `/root/ansible/bin/control update-check --rollback SICHERUNGSKENNUNG` wiederherstellen.
 
 ## Lokale Erweiterungen
 
@@ -133,12 +107,12 @@ Aktiviere im Entwicklungs-Checkout einmalig die Git-Hooks mit `git config core.h
   "i18n": {
     "de": {
       "title": "Ansible-Homelab auf Debian installieren",
-      "description": "# Ansible-Homelab auf Debian installieren\n\n## Schnellinstallation\n\nFür Debian 12 und 13. Für den ersten Abruf müssen `curl`, CA-Zertifikate und für die gezeigten Aufrufe `sudo` verfügbar sein. Fehlende Startwerkzeuge auf einem Minimalsystem als root mit `apt-get update && apt-get install -y ca-certificates curl sudo` installieren.\n\nAuf einem leeren Controller beschafft und installiert dieser Aufruf auch Allgm.\n\n```bash\n(set -o pipefail; curl -qfsSL --proto \"=https\" --proto-redir \"=https\" \"https://raw.githubusercontent.com/v4z00/Ansible-Homelab/main/install.sh\" | sudo bash)\n```\n\nDer Installer prüft die SHA-256-Manifeste vor der Installation, richtet `/root/ansible` ein und trägt die HTTPS-Origins in die lokale `versions.txt` ein.\n\nBei der Erstinstallation schlägt der Installer die Sprache aus der Locale vor. Enter übernimmt den Vorschlag, `de` oder `en` wählt die Sprache. Für unbeaufsichtigte Installationen `--lang de` oder `--lang en` übergeben (beim Pipe-Aufruf nach `sudo bash -s --`). Bei bestehenden Controllern bleibt die lokale Auswahl erhalten. Ohne Eintrag gilt dort weiterhin Deutsch.\n\n## Installation aus einem Checkout\n\nBeide öffentlichen Repos auf dem Controller anonym über HTTPS von `main`\nklonen. Der Installer ergänzt die lokale `versions.txt` um die Homelab-Zeile.\nBei Allgm und Homelab bleibt das letzte Feld für den Token-Dateipfad leer.\n\nAuf einem frischen Debian 12/13 den Checkout außerhalb von `/root/ansible` ablegen und Allgm daneben bereitstellen. Aus diesem Repo als root starten. Der Installer ergänzt fehlende Debian-Pakete über APT, richtet die Ansible-Laufzeit ein und legt bei leerem Ziel lokale Startdateien an.\n\n```sh\n./install-controller --target /root/ansible\n```\n\n## Bestehenden Controller übernehmen\n\nBei einem bestehenden `/root/ansible/bin/control` den Checkout getrennt ablegen. Aus diesem Repo zuerst die Vorschau aufrufen und die zum Ersetzen markierten lokalen Codeänderungen vergleichen. Den angezeigten Plan-Hash erst nach Prüfung einsetzen.\n\n```sh\n./install-controller --target /root/ansible --update\n./install-controller --target /root/ansible --update --apply PLAN_SHA256\n/root/ansible/bin/control update-check --remote\n```\n\nInventory, lokale Gruppen- und Hostvariablen sowie eigene Dateien außerhalb der angezeigten Codepfade bleiben erhalten. Der Installer gibt eine Sicherungskennung aus. Der Rückweg vor dem nächsten Codewechsel lautet `./install-controller --target /root/ansible --rollback SICHERUNGSKENNUNG`.\n\n## Lokale Erweiterungen\n\n`install.sh` richtet dieses Profil und die gemeinsame Basis ein. Unter `playbooks/` liegen die Einstiege für OpenWrt, Storage und Sicherungen, unter `roles/` die zugehörigen Aufgaben. `descriptions/` erläutert Befehle und Voraussetzungen.\n\nFür einen eigenen Ablauf ein separates lokales Paket mit `code/playbooks/`, `code/roles/` oder `code/scripts/` pflegen. Nach der Profilinstallation als root das Paket installieren und die lokalen SHA-256 prüfen:\n\n```bash\ncd /root/ansible\npython3 tools/local_extension.py install /root/mein-paket\nbin/control update-check --only local\n```\n\n[Freigabe, Ausführung und Archivierung im Basisprojekt](https://github.com/v4z00/Ansible-Allgm/blob/main/descriptions/commands/update-check.md).\n\n## Am Repo mitarbeiten\n\nAktiviere im Entwicklungs-Checkout einmalig die Git-Hooks mit `git config core.hooksPath .githooks`. Beim Commit aktualisieren sie das SHA-256-Manifest.",
+      "description": "# Ansible-Homelab auf Debian installieren\n\n## Schnellinstallation\n\nAuf Debian 12 oder 13 zuerst den vertrauenswürdigen Bootstrap und die Schlüssel für die eingesetzten Module bereitstellen. Der Bootstrap prüft die SSH-signierten Releases und anschließend die SHA-256-Manifeste. Die installierten Module stehen in `versions.txt`. [Vertrauensbasis und signierte Releases](https://github.com/v4z00/Ansible-Allgm/blob/main/descriptions/configurations/signed-releases.md)\n\n```sh\nsudo /usr/bin/python3 -I -B /usr/local/lib/ansible-controller/tools/release_bootstrap.py --profile Homelab --lang de\n```\n\n## Installation aus einem Checkout\n\nEine Offline-Quelle als Git-Bundle mit signiertem Tag über `--bundle NAME=PFAD` bereitstellen. Der provisionierte Bootstrap startet den Installer aus einer frisch erstellten Arbeitskopie des geprüften Commits.\n\n## Bestehenden Controller übernehmen\n\nDie Vorschau prüfen und ihren Plan-Hash übernehmen. Beim Bootstrap alle bereits registrierten Module mitgeben.\n\n```sh\nsudo /usr/bin/python3 -I -B /usr/local/lib/ansible-controller/tools/release_bootstrap.py --profile Homelab --update\nsudo /usr/bin/python3 -I -B /usr/local/lib/ansible-controller/tools/release_bootstrap.py --profile Homelab --update --apply PLAN_SHA256\n/root/ansible/bin/control update-check --remote\n```\n\nDer Installer erhält Inventory, Standortvariablen und lokale Dateien und meldet eine Sicherungskennung. Den älteren Controllercode mit `/root/ansible/bin/control update-check --rollback SICHERUNGSKENNUNG` wiederherstellen.\n\n## Lokale Erweiterungen\n\n`install.sh` richtet dieses Profil und die gemeinsame Basis ein. Unter `playbooks/` liegen die Einstiege für OpenWrt, Storage und Sicherungen, unter `roles/` die zugehörigen Aufgaben. `descriptions/` erläutert Befehle und Voraussetzungen.\n\nFür einen eigenen Ablauf ein separates lokales Paket mit `code/playbooks/`, `code/roles/` oder `code/scripts/` pflegen. Nach der Profilinstallation als root das Paket installieren und die lokalen SHA-256 prüfen:\n\n```bash\ncd /root/ansible\npython3 tools/local_extension.py install /root/mein-paket\nbin/control update-check --only local\n```\n\n[Freigabe, Ausführung und Archivierung im Basisprojekt](https://github.com/v4z00/Ansible-Allgm/blob/main/descriptions/commands/update-check.md).\n\n## Am Repo mitarbeiten\n\nAktiviere im Entwicklungs-Checkout einmalig die Git-Hooks mit `git config core.hooksPath .githooks`. Beim Commit aktualisieren sie das SHA-256-Manifest.",
       "fields": {}
     },
     "en": {
       "title": "Install Ansible-Homelab on Debian",
-      "description": "# Install Ansible-Homelab on Debian\n\n## Quick install\n\nFor Debian 12 and 13. The initial fetch needs `curl`, CA certificates and, for the commands below, `sudo`. On a minimal system, run `apt-get update && apt-get install -y ca-certificates curl sudo` as root first.\n\nOn an empty controller the command also retrieves and installs Allgm.\n\n```bash\n(set -o pipefail; curl -qfsSL --proto \"=https\" --proto-redir \"=https\" \"https://raw.githubusercontent.com/v4z00/Ansible-Homelab/main/install.sh\" | sudo bash)\n```\n\nThe installer verifies the SHA-256 manifests, prepares `/root/ansible` and records the HTTPS origins in local `versions.txt`.\n\nOn a new controller the installer suggests a language from the locale. Press Enter to accept or type `de` or `en`. For an unattended installation, pass `--lang de` or `--lang en` to the installer (after `sudo bash -s --` in the pipe command). An existing controller keeps its local choice. Without an explicit setting it continues to use German.\n\n## Install from a checkout\n\nClone both public repositories from main anonymously over HTTPS. The installer adds the Homelab row to local `versions.txt`. Leave the fourth token-file field empty for both Allgm and Homelab.\n\nOn fresh Debian 12/13, keep the checkout outside `/root/ansible` alongside Allgm. Run as root from this repository. The installer adds missing Debian packages through APT, prepares Ansible and initializes local starter files only for an empty target.\n\n```sh\n./install-controller --target /root/ansible\n```\n\n## Adopt an existing controller\n\nIf `/root/ansible/bin/control` exists, keep the checkout separate. Preview from this repository first and compare local code changes marked for replacement. Use the displayed plan hash only after review.\n\n```sh\n./install-controller --target /root/ansible --update\n./install-controller --target /root/ansible --update --apply PLAN_SHA256\n/root/ansible/bin/control update-check --remote\n```\n\nInventory, local group/host variables and files outside the listed code paths are preserved. The installer prints a backup ID. Before the next code change restore with `./install-controller --target /root/ansible --rollback BACKUP_ID`.\n\n## Local extensions\n\n`install.sh` installs this profile and the shared base. Entry points for OpenWrt, storage and backups are under `playbooks/`, with their tasks in `roles/`. Command usage and prerequisites are under `descriptions/`.\n\nMaintain custom workflows in a separate local package with `code/playbooks/`, `code/roles/` or `code/scripts/`. After installing the profile, install the package as root and verify its local SHA-256 hashes:\n\n```bash\ncd /root/ansible\npython3 tools/local_extension.py install /root/mein-paket\nbin/control update-check --only local\n```\n\n[Approval, execution and archiving in the base project](https://github.com/v4z00/Ansible-Allgm/blob/main/descriptions/commands/update-check.md).\n\n## Contribute\n\nIn the development checkout, enable Git hooks once with `git config core.hooksPath .githooks`. Commits refresh the SHA-256 manifest.",
+      "description": "# Install Ansible-Homelab on Debian\n\n## Quick install\n\nProvision the trusted bootstrap and per-module release keys on Debian 12 or 13. The bootstrap verifies the SSH-signed releases and then checks their SHA-256 manifests. It records the installed modules in `versions.txt`. [Provisioning and signed releases](https://github.com/v4z00/Ansible-Allgm/blob/main/descriptions/configurations/signed-releases.md)\n\n```sh\nsudo /usr/bin/python3 -I -B /usr/local/lib/ansible-controller/tools/release_bootstrap.py --profile Homelab --lang en\n```\n\n## Install from a checkout\n\nProvide a verified source as a Git bundle containing the signed tag, using `--bundle NAME=PATH` for each supplied module. The provisioned bootstrap creates its own checkout of the verified commit before running the installer.\n\n## Adopt an existing controller\n\nReview the preview and use its exact plan hash. Provide all previously registered modules when running the bootstrap.\n\n```sh\nsudo /usr/bin/python3 -I -B /usr/local/lib/ansible-controller/tools/release_bootstrap.py --profile Homelab --update\nsudo /usr/bin/python3 -I -B /usr/local/lib/ansible-controller/tools/release_bootstrap.py --profile Homelab --update --apply PLAN_SHA256\n/root/ansible/bin/control update-check --remote\n```\n\nThe installer preserves inventory, site variables and local files and reports a rollback ID. Use `/root/ansible/bin/control update-check --rollback BACKUP_ID` to restore the previous controller code.\n\n## Local extensions\n\n`install.sh` installs this profile and the shared base. Entry points for OpenWrt, storage and backups are under `playbooks/`, with their tasks in `roles/`. Command usage and prerequisites are under `descriptions/`.\n\nMaintain custom workflows in a separate local package with `code/playbooks/`, `code/roles/` or `code/scripts/`. After installing the profile, install the package as root and verify its local SHA-256 hashes:\n\n```bash\ncd /root/ansible\npython3 tools/local_extension.py install /root/mein-paket\nbin/control update-check --only local\n```\n\n[Approval, execution and archiving in the base project](https://github.com/v4z00/Ansible-Allgm/blob/main/descriptions/commands/update-check.md).\n\n## Contribute\n\nIn the development checkout, enable Git hooks once with `git config core.hooksPath .githooks`. Commits refresh the SHA-256 manifest.",
       "fields": {}
     }
   }
