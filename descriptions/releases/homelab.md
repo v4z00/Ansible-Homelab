@@ -1,6 +1,6 @@
 # Changelog
 
-## s0.5.6 – Verify archive publication before reporting backup success
+## 0.5.6 – Verify archive publication before reporting backup success
 
 CI checks the profile on Ubuntu and Debian 12/13.
 
