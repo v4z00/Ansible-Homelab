@@ -2,6 +2,8 @@
 
 # Ansible-Homelab
 
+[![CI (staging)](https://github.com/v4z00/Ansible-Homelab/actions/workflows/ci.yml/badge.svg?branch=staging)](https://github.com/v4z00/Ansible-Homelab/actions/workflows/ci.yml?query=branch%3Astaging)
+
 These are the playbooks I use for recurring homelab maintenance. The profile adds backups, OpenWrt maintenance and storage tasks to [Ansible-Allgm](https://github.com/v4z00/Ansible-Allgm). A fresh installation brings in the base automatically.
 
 ## What a maintenance run looks like

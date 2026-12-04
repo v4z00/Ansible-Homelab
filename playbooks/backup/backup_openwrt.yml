@@ -57,6 +57,7 @@
       ansible.builtin.copy:
         content: '{{ backup_packages.stdout }}'
         dest: '{{ backup_local_temp.path }}/packages.txt'
+        mode: '0600'
       delegate_to: localhost
       become: false
       vars:
