@@ -255,7 +255,7 @@
       "mode": "0644"
     },
     "descriptions/configurations/installation-homelab.md": {
-      "sha256": "870af861928130049ec29ccec55bb2f6e8d40a5c852560e43093a89f52487904",
+      "sha256": "9c98d4e4e290a38122aece2d435f1d4f687af5a19145c69986b6869a48b2dc33",
       "mode": "0644"
     },
     "descriptions/playbooks/playbooks__backup__archive_legacy.md": {
@@ -367,7 +367,7 @@
       "mode": "0644"
     },
     "descriptions/releases/homelab.md": {
-      "sha256": "e609c84420005fe92c57e1bcfe6d4cfc624983532f65ee61c2b88ba61d1d6d19",
+      "sha256": "8a5bd377343c3833a02a65662f313e783d49d50b38780c5e32b671bb8a36d419",
       "mode": "0644"
     },
     "descriptions/roles/roles__openwrt_mac_vlans.md": {
@@ -391,7 +391,7 @@
       "mode": "0755"
     },
     "install.sh": {
-      "sha256": "ab17a86e0bfd3511644b8afb09aa182ca8d478fe7ab585f5d71d3df6f6a0b5ed",
+      "sha256": "ec14c9fb737dcb3651bd03ceebef8be682d0ef11ab66457e47a4215f9d9db79e",
       "mode": "0755"
     },
     "playbooks/backup/archive_legacy.yml": {

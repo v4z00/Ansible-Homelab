@@ -1,5 +1,11 @@
 # Changelog
 
+## s0.5.5 – 2026-12-04 – Signed installer sources
+
+Homelab's installer uses the independently provisioned Allgm bootstrap. Add
+the Homelab source and signing keys to the local release policy before
+installation or migration. [Installation](../configurations/installation-homelab.md)
+
 ## s0.5.5 – Verify archive publication before reporting backup success
 
 Backup previews honor the supplied inventory and limit. A backup run reports success only after publishing an archive. New archives require restricted destination permissions. The Linux fetch uses the same escalation as archive creation.
