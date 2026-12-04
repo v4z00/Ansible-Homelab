@@ -367,7 +367,7 @@
       "mode": "0644"
     },
     "descriptions/releases/homelab.md": {
-      "sha256": "7ffd96960c3480b8e09c5630bdab1c4b48d1b73fc935b57803a2e60b753e3bd1",
+      "sha256": "d56d89e5fd86fa65f5b83386ea70bd7d00341efc3388232f9395c6d87b5dcc19",
       "mode": "0644"
     },
     "descriptions/roles/roles__openwrt_mac_vlans.md": {
@@ -383,7 +383,7 @@
       "mode": "0644"
     },
     "descriptions/roles/roles__zsh.md": {
-      "sha256": "256c32bbc8d12d09a47657ff0aebd17f160cd2b3c928fc6ff84aa7044182889b",
+      "sha256": "7a2022b6578c36e2773d1ae0b3e463fb10c7c4437a75977c99b63fef585c3216",
       "mode": "0644"
     },
     "install-controller": {
@@ -571,7 +571,7 @@
       "mode": "0644"
     },
     "roles/zsh/defaults/main.yml": {
-      "sha256": "0cc206d027ab493b0fe9d91f7b1be68b8ab9d40aa91bb848f2d17ca8990174c8",
+      "sha256": "614ef1b42b1f02c3b6547b15eb44329d0515dee1f8610d2586cc5858d0ee2a70",
       "mode": "0644"
     },
     "roles/zsh/files/p10k.zsh": {
@@ -579,7 +579,7 @@
       "mode": "0644"
     },
     "roles/zsh/tasks/main.yml": {
-      "sha256": "ff58fc7d379351b666e9b3572553cbe2f40a5b99f1799aad922d86a322393924",
+      "sha256": "caa7d029a9a7ff121e793d6f22a58e0687c4e713232836b0c82d696ee8f13998",
       "mode": "0644"
     },
     "roles/zsh/templates/zshrc.j2": {

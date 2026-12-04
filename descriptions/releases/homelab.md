@@ -3,8 +3,9 @@
 ## s0.5.5 – 2026-12-04 – Continuous integration
 
 CI checks the profile with the shared Allgm roles on Ubuntu and Debian 12/13.
-The local OpenWrt package-list staging file uses mode 0600. No update steps
-are required.
+The local OpenWrt package-list staging file uses mode 0600. The default
+Powerlevel10k source uses a pinned commit. Custom repositories still follow
+their default branch unless a version is configured. No update steps are required.
 
 ## s0.5.5 – Verify archive publication before reporting backup success
 

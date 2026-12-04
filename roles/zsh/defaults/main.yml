@@ -3,3 +3,6 @@ zsh_target_user: root
 zsh_target_home: /root
 zsh_oh_my_zsh_install_url: https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh
 zsh_powerlevel10k_repo: https://github.com/romkatv/powerlevel10k.git
+zsh_powerlevel10k_version: >-
+  {{ '50a35cc8d9f1488d18fb8aea6cddcfc31189cc9f'
+     if zsh_powerlevel10k_repo == 'https://github.com/romkatv/powerlevel10k.git' else 'HEAD' }}

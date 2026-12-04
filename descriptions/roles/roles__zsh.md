@@ -130,8 +130,8 @@ verwenden unabhaengig davon true als Default, ausser bei explizitem Task-Overrid
     "roles/zsh/defaults/main.yml"
   ],
   "source_hashes": {
-    "roles/zsh/defaults/main.yml": "0cc206d027ab493b0fe9d91f7b1be68b8ab9d40aa91bb848f2d17ca8990174c8",
-    "roles/zsh/tasks/main.yml": "ff58fc7d379351b666e9b3572553cbe2f40a5b99f1799aad922d86a322393924"
+    "roles/zsh/defaults/main.yml": "614ef1b42b1f02c3b6547b15eb44329d0515dee1f8610d2586cc5858d0ee2a70",
+    "roles/zsh/tasks/main.yml": "caa7d029a9a7ff121e793d6f22a58e0687c4e713232836b0c82d696ee8f13998"
   },
   "i18n": {
     "de": {

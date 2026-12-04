@@ -17,6 +17,8 @@
     repo: "{{ zsh_powerlevel10k_repo }}"
     dest: "{{ zsh_target_home }}/.oh-my-zsh/custom/themes/powerlevel10k"
     depth: 1
+    version: "{{ zsh_powerlevel10k_version }}"
+    refspec: "{{ zsh_powerlevel10k_version if zsh_powerlevel10k_version is match('^[a-f0-9]{40}$') else omit }}"
     update: true
   environment:
     GIT_SSL_NO_VERIFY: "{{ ((tls_validate_certs | default({})).get('zsh_theme_clone', tls_validate_certs_default | default(true)) | bool) | ternary('false', 'true') }}"
