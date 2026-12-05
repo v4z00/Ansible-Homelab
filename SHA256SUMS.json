@@ -299,7 +299,7 @@
       "mode": "0644"
     },
     "descriptions/playbooks/playbooks__backup__notify.md": {
-      "sha256": "9d223ec6c6f1c00c7ad9f9095567cd3ff73453b540b62bc2df8867b2f789134f",
+      "sha256": "808fc2855ec4e1e5b58be3ea480b69124f7fad996fd5596c09d0c530d9d2649e",
       "mode": "0644"
     },
     "descriptions/playbooks/playbooks__maintenance__cleanup_backups_and_logs.md": {
@@ -603,7 +603,7 @@
       "mode": "0644"
     },
     "update_check/integrity.json": {
-      "sha256": "2fb17c2adf8ffea429a4f770de32d93b0347fb7a65a6af5469d081509f408181",
+      "sha256": "d2240be54e6cd56f4771dffb654cc2ed815e3bf094b07d26101bd296ce078401",
       "mode": "0644"
     },
     "update_check/manifests/controller_basis.json": {
