@@ -603,7 +603,7 @@
       "mode": "0644"
     },
     "update_check/integrity.json": {
-      "sha256": "d2240be54e6cd56f4771dffb654cc2ed815e3bf094b07d26101bd296ce078401",
+      "sha256": "2ec1ea84b3d3b6f9887c9e9f533421f3bb437b5e20cd31e8f4ce882a1ae7a97d",
       "mode": "0644"
     },
     "update_check/manifests/controller_basis.json": {
