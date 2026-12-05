@@ -3,7 +3,7 @@
   "profile": "Homelab",
   "files": {
     "VERSION.txt": {
-      "sha256": "f669b5e9183901b78b0952eb71f8fe54bdcff9cc3d155710c61e25be7b35b058",
+      "sha256": "79d7614c17275d8e26f7c386169e65f3073bfcf583757b84bcda201134e628b4",
       "mode": "0644"
     },
     "bin/control.d/.versions/homelab.json": {
@@ -603,11 +603,11 @@
       "mode": "0644"
     },
     "update_check/integrity.json": {
-      "sha256": "e1845af2422550cc29f547742f74c346cadbe512434dd4019711ba950c8d5a3e",
+      "sha256": "2fb17c2adf8ffea429a4f770de32d93b0347fb7a65a6af5469d081509f408181",
       "mode": "0644"
     },
     "update_check/manifests/controller_basis.json": {
-      "sha256": "cfe537661e7937996beb268ba7579e69681ba3cb128ce6287e046c963981a317",
+      "sha256": "b048952018fe0c9db3e568f7c4673a772f468d34ee16363880b59a61c2f1847b",
       "mode": "0644"
     },
     "update_check/manifests/tls_tasks.json": {
