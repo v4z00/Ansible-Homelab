@@ -59,7 +59,7 @@ jobs:
         run: |
           allgm="$RUNNER_TEMP/allgm"
           git init -q "$allgm"
-          git -C "$allgm" fetch --quiet --depth 1 https://github.com/v4z00/Ansible-Allgm.git c186f4f919b1d03977a28b9d0c0e51a344ec2fc2
+          git -C "$allgm" fetch --quiet --depth 1 https://github.com/v4z00/Ansible-Allgm.git f0b89240ba7e79d1c79e4f57c2ac85ad784b34c4
           git -C "$allgm" checkout --quiet --detach FETCH_HEAD
           echo "ANSIBLE_ROLES_PATH=$GITHUB_WORKSPACE/roles:$allgm/roles" >> "$GITHUB_ENV"
           ansible-galaxy collection install -r "$allgm/requirements.yml"

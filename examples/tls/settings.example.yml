@@ -4,6 +4,7 @@ tls_validate_certs_default: false
 tls_validate_certs:
   telegram_notification: true
   backup_telegram_notification: true
+  ntfy_notification: true
 
   # Weitere Aufgabenschalter, auskommentiert: erben den Standortstandard.
   # CheckMK-Ordner und Elternordner anlegen
@@ -72,3 +73,15 @@ tls_validate_certs:
   # checkmk_update_check: true
   # Lesender Proxmox-API-Test (Default je Inventoryquelle)
   # proxmox_update_check: true
+
+
+# Shared controller notification settings. Keep tokens in a private file (0600).
+notification_channels:
+  mail:
+    enabled: true
+    to: ops@example.invalid
+    # smtp: {host: smtp.example.invalid, sender: backup@example.invalid, tls: starttls, auth: none}
+  # ntfy: {enabled: true, server_url: 'https://ntfy.example.invalid', topic: backups, token: ''}
+  # telegram: {enabled: true, bot_token: '', chat_id: ''}
+# notification_routes:
+#   backup: [mail, ntfy]
