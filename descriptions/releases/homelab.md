@@ -1,5 +1,15 @@
 # Changelog
 
+## s0.5.7 – Backup notifications / Backup-Benachrichtigungen
+
+The backup completion report uses Allgm's `backup` route with mail, ntfy
+and Telegram. Existing Telegram delivery and its TLS setting are migrated.
+Update Allgm and Homelab together.
+
+Der Backup-Abschlussbericht verwendet die Allgm-Route `backup` mit Mail,
+ntfy und Telegram. Bestehende Telegram-Einstellungen einschließlich TLS
+werden übernommen. Allgm und Homelab gemeinsam aktualisieren.
+
 ## 0.5.6 – Verify archive publication before reporting backup success
 
 CI checks the profile on Ubuntu and Debian 12/13.

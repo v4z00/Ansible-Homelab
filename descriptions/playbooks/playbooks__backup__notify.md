@@ -2,14 +2,15 @@
 
 Playbook: `playbooks/backup/notify.yml`.
 
-Play and task names as written in the playbook:
+Sends the backup completion report through Allgm's `backup` route. The
+route uses mail by default and can use ntfy or Telegram when configured.
+Configured legacy Telegram delivery and its backup-specific certificate
+validation setting carry forward. [Notification settings](../configurations/notifications.md)
 
-- Backup-Ergebnis melden
-- Backup-Zusammenfassung lesen
-- Telegram-Nachricht senden
-- Fehlende optionale Telegram-Konfiguration anzeigen
-
-Run the corresponding Control command. Roles, inventory and site settings also affect this playbook. Check support for --limit and check mode before use.
+Der Abschlussbericht läuft über die Allgm-Route `backup`. Standard ist
+Mail. ntfy und Telegram stehen nach Einrichtung zur Verfügung. Beim
+bestehenden Telegram-Versand gelten die bisherigen Einstellungen zur
+Zertifikatsprüfung weiter. [Benachrichtigungseinstellungen](../configurations/notifications.md)
 
 ## Parameters
 
@@ -85,7 +86,7 @@ verwenden unabhaengig davon true als Default, ausser bei explizitem Task-Overrid
     "playbooks/backup/notify.yml"
   ],
   "source_hashes": {
-    "playbooks/backup/notify.yml": "6c98bb087ad90ddc21828e24a37e5e6d3eb56c75231edf68ebaaf36e3ab62463"
+    "playbooks/backup/notify.yml": "893db2f290e04b756cb98a5ccb08f018cac84c671a91defd3a0dac2395f57735"
   },
   "i18n": {
     "de": {

@@ -24,6 +24,9 @@ class BackupSummary(unittest.TestCase):
         helper.write_text('''set -euo pipefail
 run_playbook_with_jobs() { echo "captured $*" >> "$TRACE"; ansible-playbook "$@"; }
 record_control_failure() { echo "recorded-failure $*" >> "$TRACE"; }
+operation_notification_enabled() {
+    python3 -c 'import json,sys; sys.exit(0 if json.load(open("config/script_jobs_controller.json")).get("notify_operations") is True else 1)'
+}
 ''')
         fake = self.root / 'bin'
         fake.mkdir()
@@ -53,9 +56,11 @@ exit 0
         self.trace = self.root / 'trace'
         self.env = dict(os.environ, PATH=str(fake) + os.pathsep + os.environ['PATH'], TRACE=str(self.trace), MISSING_GROUP='', FAIL_PLAYBOOK='', SKIP_PUBLICATION='')
 
-    def central(self):
+    def central(self, notify_operations=False):
         (self.root / 'config').mkdir()
-        (self.root / 'config/script_jobs_controller.json').write_text(json.dumps({'database': str(self.root / 'controller.db')}))
+        (self.root / 'config/script_jobs_controller.json').write_text(json.dumps({
+            'database': str(self.root / 'controller.db'), 'notify_operations': notify_operations,
+        }))
 
     def run_cycle(self, *args):
         return subprocess.run(['bash', str(self.script), *(args or ('--limit', 'fixture'))], env=self.env, capture_output=True, text=True)
@@ -68,6 +73,15 @@ exit 0
         self.assertEqual(trace.count('captured '), 7)
         self.assertNotIn('notify.yml', trace)
         self.assertIn('--limit fixture', trace)
+
+    def test_modern_controller_queues_one_backup_completion_notification(self):
+        self.central(notify_operations=True)
+        result = self.run_cycle()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        trace = self.trace.read_text()
+        self.assertEqual(trace.count('captured '), 7)
+        self.assertEqual(trace.count('notify.yml'), 1)
+        self.assertIn('backup_summary_file=', trace)
 
     def test_failed_parts_are_captured_and_remaining_parts_still_run(self):
         self.central()
