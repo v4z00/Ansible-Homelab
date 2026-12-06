@@ -1,4 +1,5 @@
 """Use Ansible's proven reboot/boot-ID polling without Python facts on OpenWrt."""
+
 from ansible.errors import AnsibleError
 from ansible.plugins.action.reboot import ActionModule as RebootAction
 

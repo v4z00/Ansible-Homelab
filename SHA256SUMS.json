@@ -563,7 +563,7 @@
       "mode": "0644"
     },
     "roles/openwrt_reboot/action_plugins/openwrt_verified_reboot.py": {
-      "sha256": "c6681dad60dc3fe64ab38d5ad9bcbed65de3b088e2b6aff950ea209341d97b5b",
+      "sha256": "7f2bf7b3dea8ca023ff4947e8d5d3aab505b5006c1114f93e0c6bc129a2473d8",
       "mode": "0644"
     },
     "roles/openwrt_reboot/tasks/main.yml": {
@@ -591,7 +591,7 @@
       "mode": "0644"
     },
     "tools/job_tests/test_backup_summary.py": {
-      "sha256": "457ff8560723fe97a3d22c829806e78dd7cf2501b27c2d1494e1473deb6bdb9b",
+      "sha256": "b0bdca67eed0e3dc8ff97ff957c07116a7ae9df7205274efc736363b3f7568a8",
       "mode": "0644"
     },
     "tools/zsh_tests/test_zsh_tls_environment.py": {

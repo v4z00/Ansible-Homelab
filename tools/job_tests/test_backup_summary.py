@@ -1,4 +1,5 @@
 """Exercise backup orchestration without any real hosts, backups or transports."""
+
 import json
 import os
 from pathlib import Path
@@ -51,14 +52,25 @@ exit 0
         for file in fake.iterdir():
             file.chmod(0o700)
         self.trace = self.root / 'trace'
-        self.env = dict(os.environ, PATH=str(fake) + os.pathsep + os.environ['PATH'], TRACE=str(self.trace), MISSING_GROUP='', FAIL_PLAYBOOK='', SKIP_PUBLICATION='')
+        self.env = dict(
+            os.environ,
+            PATH=str(fake) + os.pathsep + os.environ['PATH'],
+            TRACE=str(self.trace),
+            MISSING_GROUP='',
+            FAIL_PLAYBOOK='',
+            SKIP_PUBLICATION='',
+        )
 
     def central(self):
         (self.root / 'config').mkdir()
-        (self.root / 'config/script_jobs_controller.json').write_text(json.dumps({'database': str(self.root / 'controller.db')}))
+        (self.root / 'config/script_jobs_controller.json').write_text(
+            json.dumps({'database': str(self.root / 'controller.db')})
+        )
 
     def run_cycle(self, *args):
-        return subprocess.run(['bash', str(self.script), *(args or ('--limit', 'fixture'))], env=self.env, capture_output=True, text=True)
+        return subprocess.run(
+            ['bash', str(self.script), *(args or ('--limit', 'fixture'))], env=self.env, capture_output=True, text=True
+        )
 
     def test_configured_controller_captures_backups_without_extra_notification(self):
         self.central()
