@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.8 – 2026-12-06
+
+Use the repository Ruff rules and grouped staging dependency updates.
+
+Nutzt die Ruff-Regeln des Repositories und gruppierte Abhängigkeitsupdates für Staging.
+
 ## 2026-12-06 – CI and dependencies / CI und Abhängigkeiten
 
 CI checks repository Ruff settings and formatting. Weekly grouped dependency updates target staging.

@@ -3,7 +3,7 @@
   "profile": "Homelab",
   "files": {
     "VERSION.txt": {
-      "sha256": "79d7614c17275d8e26f7c386169e65f3073bfcf583757b84bcda201134e628b4",
+      "sha256": "9a5e04d55ade7d167d2c3717946fb945d2036ac644486074f77df2bf1942b9db",
       "mode": "0644"
     },
     "bin/control.d/.versions/homelab.json": {
@@ -367,7 +367,7 @@
       "mode": "0644"
     },
     "descriptions/releases/homelab.md": {
-      "sha256": "1edeb2bdf253f234a0def8fcda3247344db79e4e274b999b92209e5778b842cb",
+      "sha256": "525f00c13b30cf8fc6fbe46aa5621ea47ce4e8b2e0fd01cb838e7f92e0695cb2",
       "mode": "0644"
     },
     "descriptions/roles/roles__openwrt_mac_vlans.md": {
