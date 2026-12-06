@@ -39,6 +39,8 @@ REPO_FILES = CODE_FILES | {
     "README.md",
     "README.de.md",
     MANIFEST,
+    ".github/CODEOWNERS",
+    ".github/dependabot.yml",
     ".github/workflows/ci.yml",
     "ruff.toml",
     ".ansible-lint",

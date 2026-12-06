@@ -367,7 +367,7 @@
       "mode": "0644"
     },
     "descriptions/releases/homelab.md": {
-      "sha256": "75dbfd659805b4c5b506e320739ce43251719d524d3e36019641ea96772331b8",
+      "sha256": "91d5485b1facb311d0ad79ccda20cdf5b56adba65bff28eda4f2f38964126e7a",
       "mode": "0644"
     },
     "descriptions/roles/roles__openwrt_mac_vlans.md": {

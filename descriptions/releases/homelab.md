@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-06 – CI and dependencies / CI und Abhängigkeiten
+
+CI checks repository Ruff settings and formatting. Weekly grouped dependency updates target staging.
+
+CI prüft die Ruff-Regeln des Repositories und die Formatierung. Wöchentlich gruppierte Abhängigkeitsupdates zielen auf staging.
+
 ## 0.5.6 – Verify archive publication before reporting backup success
 
 CI checks the profile on Ubuntu and Debian 12/13.
