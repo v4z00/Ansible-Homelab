@@ -107,7 +107,8 @@ summary_file="${work_dir}/summary.txt"
 printf 'Ansible Backup Report\n%s\nStatus: %s\n%s\n' \
     "${TIMESTAMP}" "${FINAL_STATUS}" "${SUMMARY}" > "${summary_file}"
 
-if [[ "$PLAYBOOK_RUNNER" == ansible-playbook ]]; then
+if [[ "$PLAYBOOK_RUNNER" == ansible-playbook ]] ||
+    { declare -F operation_notification_enabled >/dev/null && operation_notification_enabled; }; then
     if ! ansible-playbook playbooks/backup/notify.yml \
         -e "backup_summary_file=${summary_file}"; then
         log_message "❌ Backup-Benachrichtigung fehlgeschlagen."

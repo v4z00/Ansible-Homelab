@@ -1076,6 +1076,20 @@
       "description": "Konfigurationswert managed_access_default_become_password fuer die bestehende Rolle; Bedeutung und Typ anhand des zugeordneten Beispiels pruefen.",
       "source": "settings_contract.json"
     },
+    "notification_channels": {
+      "description": "Kanäle und private Zugangsdaten für Benachrichtigungen.",
+      "source": "settings_contract.json"
+    },
+    "notification_routes": {
+      "description": "Zustellkanäle nach Nachrichtenart, einschließlich der Route backup.",
+      "source": "descriptions/configurations/notifications.md"
+    },
+    "tls_validate_certs.ntfy_notification": {
+      "description": "ntfy-Zertifikate prüfen.",
+      "source": "examples/tls/settings.example.yml",
+      "example": true,
+      "default": true
+    },
     "telegram_bot_token": {
       "description": "Konfigurationswert telegram_bot_token fuer die bestehende Rolle; Bedeutung und Typ anhand des zugeordneten Beispiels pruefen.",
       "source": "settings_contract.json"
@@ -1458,7 +1472,7 @@
     "examples/access/host_access.example.yml": "f205017617d3b7dd346ddb972a6618a36fa35d89ccb0359f8658432e0e889243",
     "examples/access/credentials.example.yml": "8d8306f1b8aaad5f1805478edd993ffd18bd7f8ff6d294bbe6b9c00ad1889ad6",
     "examples/bootstrap/settings.example.yml": "068720677b7512eabcd223e1cf0b51856a86ce48a27e2791e1eeb933f7845e70",
-    "examples/tls/settings.example.yml": "6a808204365ce6c8048d1daba494d96e9611e07b3ad62c0d27df70ce59ed57cb",
+    "examples/tls/settings.example.yml": "acd9fea5fdd043e1d25e30c8cb12f98785e98c7c4958f63dd76098bf859af5cb",
     "examples/homelab/settings.example.yml": "1bf965cbf7fa7f15d14de5fb242e2ca6fb0e3b845ec0486bc0f383e23be9118f",
     "examples/settings/controller_paths.example.yml": "5221bdc30a837a0ec4af252ba47b37d791605bcac9f4023bb3039b9b1013490f"
   },

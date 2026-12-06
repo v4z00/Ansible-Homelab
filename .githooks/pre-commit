@@ -1,4 +1,8 @@
 #!/bin/sh
 set -eu
 cd "$(git rev-parse --show-toplevel)"
+allgm=${CONTROLLER_BASE_REPO:-"$(dirname "$PWD")/Ansible-Allgm"}
+if [ -f "$allgm/tools/update_check/seal_index.py" ]; then
+    python3 "$allgm/tools/update_check/seal_index.py" --base "$allgm"
+fi
 exec python3 .githooks/staging_manifest.py index Homelab
