@@ -69,7 +69,7 @@ Beschreibung und Quellhashs gemeinsam pruefen. Die Datenbank ist nur Cache.
     "playbooks/backup/backup_controller_configs.yml"
   ],
   "source_hashes": {
-    "playbooks/backup/backup_controller_configs.yml": "9beb3c349305d3ad96e7f0b978e58c0118221753870217e0af1141e0f7725415"
+    "playbooks/backup/backup_controller_configs.yml": "bb79c580db5119f2236f696cf0aa3c0d795e1dc71a6c8949dd1aa841a170a09f"
   },
   "i18n": {
     "de": {

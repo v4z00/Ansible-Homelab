@@ -27,6 +27,7 @@
       failed_when: backup_packages.rc != 0 or backup_packages.stdout | trim | length == 0
     - name: Konfiguration direkt per SSH übertragen
       ansible.builtin.command:
+        expand_argument_vars: false
         argv:
         - '{{ backup_controller_python }}'
         - '-'
@@ -42,7 +43,8 @@
           \ str(config['port']), '-l', config['user'], '--', config['host']]\ncommand.append('set -eu\\nwork=$(mktemp\
           \ -d /tmp/controller-openwrt.XXXXXX)\\ntrap \\'rm -f \"$work/backup.tar.gz\" \"$work/log\"; rmdir \"$work\"\
           \\' EXIT\\nif ! sysupgrade -b \"$work/backup.tar.gz\" >\"$work/log\" 2>&1; then\\n    cat \"$work/log\"\
-          \ >&2\\n    exit 1\\nfi\\ntest -s \"$work/backup.tar.gz\"\\ncat \"$work/backup.tar.gz\"\\n')\nwith open(config['output'],\
+          \ >&2\\n    exit 1\\nfi\\ntest -s \"$work/backup.tar.gz\"\\ntar -tzf \"$work/backup.tar.gz\" | grep -q \"[^/]$\"\
+          \ || { echo \"Archiv ohne Nutzdaten\" >&2; exit 1; }\\ncat \"$work/backup.tar.gz\"\\n')\nwith open(config['output'],\
           \ 'wb') as output:\n    result = subprocess.run(command, stdout=output, stderr=subprocess.PIPE, timeout=180)\n\
           if result.returncode:\n    sys.stderr.write(result.stderr.decode('utf-8', errors='replace'))\n    raise\
           \ SystemExit(result.returncode)\nsize = pathlib.Path(config['output']).stat().st_size\nif size == 0:\n\

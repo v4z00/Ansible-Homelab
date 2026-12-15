@@ -73,7 +73,7 @@ Beschreibung und Quellhashs gemeinsam pruefen. Die Datenbank ist nur Cache.
     "playbooks/backup/archive_legacy.yml"
   ],
   "source_hashes": {
-    "playbooks/backup/archive_legacy.yml": "d070cf674082e91a9945b51b5d947153691f4a985179839250c130c83a40a863"
+    "playbooks/backup/archive_legacy.yml": "fb3cd5a0b2543cf2a463a2f4bd3d4bde59adedd05a4d52cb8810740e160d3a3c"
   },
   "i18n": {
     "de": {

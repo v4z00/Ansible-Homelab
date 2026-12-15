@@ -3,7 +3,7 @@
   gather_facts: false
   vars:
     backup_kind: scripts
-    backup_paths: '{{ controller_backup_paths | default([playbook_dir ~ ''/../..'']) }}'
+    backup_paths: '{{ controller_backup_paths | default([playbook_dir | dirname | dirname]) }}'
   tasks:
   - name: Gemeinsamen geprueften Datei-Backup-Pfad verwenden
     ansible.builtin.include_tasks: tasks/linux.yml

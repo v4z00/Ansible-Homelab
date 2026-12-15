@@ -83,7 +83,7 @@ Beschreibung und Quellhashs gemeinsam pruefen. Die Datenbank ist nur Cache.
     "playbooks/backup/backup_openwrt.yml"
   ],
   "source_hashes": {
-    "playbooks/backup/backup_openwrt.yml": "adca79997599946041e493682856f83230508672961d1bc6c76f275b53f88e42"
+    "playbooks/backup/backup_openwrt.yml": "507cf199da73bf636cfa29e3dbc5318ff47902cb4e8f529cbce38db685690ac2"
   },
   "i18n": {
     "de": {

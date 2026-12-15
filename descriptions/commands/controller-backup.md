@@ -12,6 +12,12 @@ Registry prerequisites:
 - `lib/control/helpers.sh`
 - `playbooks/backup/backup_controller_configs.yml`
 
+## Sources and exclusions
+
+By default this archives the controller project directory, including local inventory, settings and any credentials stored there. Set `controller_backup_paths` to a list of absolute paths to replace the default, for example to add a Docker configuration directory. The target requires `backup_root` with a `.mount_ok` file. Preview with `--check` is not supported.
+
+SSS secrets are skipped and sources without data fail. [Exclusions, retention and restore](backup.md)
+
 ## Parameters
 
 The listed sources define these parameters. Missing documentation is indicated. Defaults are informational. Credentials are omitted.
@@ -40,6 +46,12 @@ Feature: backup. Die aktuelle Aktivierung prueft weiterhin Control.
 Voraussetzungen laut Registry:
 - `lib/control/helpers.sh`
 - `playbooks/backup/backup_controller_configs.yml`
+
+## Quellen und Ausschlüsse
+
+Standardmäßig wird der Projektordner des Controllers gesichert, einschließlich lokalem Inventory, Einstellungen und dort abgelegter Zugangsdaten. Mit `controller_backup_paths`, einer Liste absoluter Pfade, ersetzt du diese Vorgabe, etwa um einen Docker-Konfigurationsordner aufzunehmen. Das Ziel braucht `backup_root` mit einer Datei `.mount_ok`. Eine Vorschau mit `--check` wird nicht unterstützt.
+
+SSS-Geheimnisse werden übersprungen, Quellen ohne Daten führen zum Fehler. [Ausschlüsse, Aufbewahrung und Wiederherstellung](backup.md)
 
 ## Parameter und maschinenlesbarer Vertrag
 
@@ -112,7 +124,7 @@ Beschreibung und Quellhashs gemeinsam pruefen. Die Datenbank ist nur Cache.
   "i18n": {
     "de": {
       "title": "Ansible- und Docker-Konfiguration des Controllers sichern",
-      "description": "# Ansible- und Docker-Konfiguration des Controllers sichern\n\nAnsible- und Docker-Konfiguration des Controllers sichern\n\nAufruf: `bin/control controller-backup [Optionen]`.\n\nVorhandene Kurzformen: `controller-backup`.\n\nFeature: backup. Die aktuelle Aktivierung prueft weiterhin Control.\n\nVoraussetzungen laut Registry:\n- `lib/control/helpers.sh`\n- `playbooks/backup/backup_controller_configs.yml`\n\n## Parameter und maschinenlesbarer Vertrag\n\nDie Angaben stammen aus den aufgefuehrten Quellen. Fehlende Erklaerungen sind\nals solche markiert. Defaults sind Hinweise und werden nicht automatisch gesetzt.\nVertrauliche Werte werden nicht dokumentiert.\n\n## Quellen und Pflege\n\n- `bin/control.d/controller-backup.json`\n- `bin/control.d/controller-backup.sh`\n- `lib/control/helpers.sh`\n\nDiese Datei ist die Pflegequelle fuer Mensch und Add-on. Bei Codeaenderungen\nBeschreibung und Quellhashs gemeinsam pruefen. Die Datenbank ist nur Cache.",
+      "description": "# Ansible- und Docker-Konfiguration des Controllers sichern\n\nAnsible- und Docker-Konfiguration des Controllers sichern\n\nAufruf: `bin/control controller-backup [Optionen]`.\n\nVorhandene Kurzformen: `controller-backup`.\n\nFeature: backup. Die aktuelle Aktivierung prueft weiterhin Control.\n\nVoraussetzungen laut Registry:\n- `lib/control/helpers.sh`\n- `playbooks/backup/backup_controller_configs.yml`\n\n## Quellen und Ausschlüsse\n\nStandardmäßig wird der Projektordner des Controllers gesichert, einschließlich lokalem Inventory, Einstellungen und dort abgelegter Zugangsdaten. Mit `controller_backup_paths`, einer Liste absoluter Pfade, ersetzt du diese Vorgabe, etwa um einen Docker-Konfigurationsordner aufzunehmen. Das Ziel braucht `backup_root` mit einer Datei `.mount_ok`. Eine Vorschau mit `--check` wird nicht unterstützt.\n\nSSS-Geheimnisse werden übersprungen, Quellen ohne Daten führen zum Fehler. [Ausschlüsse, Aufbewahrung und Wiederherstellung](backup.md)\n\n## Parameter und maschinenlesbarer Vertrag\n\nDie Angaben stammen aus den aufgefuehrten Quellen. Fehlende Erklaerungen sind\nals solche markiert. Defaults sind Hinweise und werden nicht automatisch gesetzt.\nVertrauliche Werte werden nicht dokumentiert.\n\n## Quellen und Pflege\n\n- `bin/control.d/controller-backup.json`\n- `bin/control.d/controller-backup.sh`\n- `lib/control/helpers.sh`\n\nDiese Datei ist die Pflegequelle fuer Mensch und Add-on. Bei Codeaenderungen\nBeschreibung und Quellhashs gemeinsam pruefen. Die Datenbank ist nur Cache.",
       "fields": {
         "targets": {
           "label": "targets",
@@ -126,7 +138,7 @@ Beschreibung und Quellhashs gemeinsam pruefen. Die Datenbank ist nur Cache.
     },
     "en": {
       "title": "Back up the controller’s Ansible and Docker configuration",
-      "description": "# Back up the controller’s Ansible and Docker configuration\n\nBack up the controller’s Ansible and Docker configuration\n\nRun: `bin/control controller-backup [options]`.\n\nAliases: `controller-backup`.\n\nFeature: backup. Control checks availability at runtime.\n\nRegistry prerequisites:\n- `lib/control/helpers.sh`\n- `playbooks/backup/backup_controller_configs.yml`\n\n## Parameters\n\nThe listed sources define these parameters. Missing documentation is indicated. Defaults are informational. Credentials are omitted.\n\n## Sources and maintenance\n\n- `bin/control.d/controller-backup.json`\n- `bin/control.d/controller-backup.sh`\n- `lib/control/helpers.sh`\n\nMaintain this description and its source hashes together when the code changes. The database stores a cache.",
+      "description": "# Back up the controller’s Ansible and Docker configuration\n\nBack up the controller’s Ansible and Docker configuration\n\nRun: `bin/control controller-backup [options]`.\n\nAliases: `controller-backup`.\n\nFeature: backup. Control checks availability at runtime.\n\nRegistry prerequisites:\n- `lib/control/helpers.sh`\n- `playbooks/backup/backup_controller_configs.yml`\n\n## Sources and exclusions\n\nBy default this archives the controller project directory, including local inventory, settings and any credentials stored there. Set `controller_backup_paths` to a list of absolute paths to replace the default, for example to add a Docker configuration directory. The target requires `backup_root` with a `.mount_ok` file. Preview with `--check` is not supported.\n\nSSS secrets are skipped and sources without data fail. [Exclusions, retention and restore](backup.md)\n\n## Parameters\n\nThe listed sources define these parameters. Missing documentation is indicated. Defaults are informational. Credentials are omitted.\n\n## Sources and maintenance\n\n- `bin/control.d/controller-backup.json`\n- `bin/control.d/controller-backup.sh`\n- `lib/control/helpers.sh`\n\nMaintain this description and its source hashes together when the code changes. The database stores a cache.",
       "fields": {
         "targets": {
           "label": "Target hosts or groups",

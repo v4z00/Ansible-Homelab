@@ -1,16 +1,19 @@
 ---
 - name: Archiv prüfen, veröffentlichen und eigene alte Stände bereinigen
   ansible.builtin.command:
+    expand_argument_vars: false
     argv:
       - "{{ backup_controller_python }}"
       - '-'
       - "{{ {'root': backup_root, 'host': inventory_hostname, 'kind': backup_kind, 'stage': backup_local_temp.path, 'retention': backup_retention[backup_kind]} | to_json }}"
     stdin: |
-      import errno, fcntl, gzip, hashlib, json, os, pathlib, re, shutil, sys, tarfile, tempfile, time, uuid
+      import errno, fcntl, gzip, hashlib, json, os, pathlib, re, shutil, sys, tarfile, tempfile, time, uuid, zlib
       from datetime import datetime, timezone, timedelta
       Path = pathlib.Path
       OWNER = 'controller-autobackup-v1'
       NAME = re.compile(r'^controller-auto-\d{8}T\d{6}Z-[0-9a-f]{12}$')
+      METADATA = 'CONTROLLER-BACKUP.json'
+      SSS_OUTPUT = ('root', 'rescue', 'SSS', 'ausgaben')
       KINDS = {'cron', 'fstab', 'scripts', 'root', 'bond-monitor', 'openwrt', 'certificates'}
 
       def safe(path):
@@ -83,18 +86,31 @@
                   result.update(chunk)
           return result.hexdigest()
 
+      def is_payload(member):
+          return member.isfile() and member.size > 0 and pathlib.PurePosixPath(member.name).parts != (METADATA,)
+
+      def has_payload(path):
+          try:
+              with tarfile.open(path, 'r:gz') as archive:
+                  return any(is_payload(member) for member in archive)
+          except (OSError, EOFError, tarfile.TarError, zlib.error):
+              return False
+
       def validate_archive(path):
           with gzip.open(path, 'rb') as stream:
               while stream.read(1024 * 1024):
                   pass
           with tarfile.open(path, 'r:gz') as archive:
-              count = 0
+              payload = False
               for member in archive:
-                  if member.name.startswith('/') or '..' in pathlib.PurePosixPath(member.name).parts:
+                  parts = pathlib.PurePosixPath(member.name).parts
+                  if member.name.startswith('/') or '..' in parts:
                       raise RuntimeError('Ungueltiger Archivpfad')
-                  count += 1
-              if not count:
-                  raise RuntimeError('Leeres Archiv')
+                  if parts[:4] == SSS_OUTPUT:
+                      raise RuntimeError('Archiv enthaelt geschuetzte SSS-Ausgaben')
+                  payload = payload or is_payload(member)
+              if not payload:
+                  raise RuntimeError('Archiv ohne Nutzdaten; nichts veroeffentlicht oder bereinigt')
 
       def owned(folder, host, kind):
           if folder.is_symlink() or not folder.is_dir() or not NAME.fullmatch(folder.name):
@@ -118,7 +134,7 @@
               created = datetime.fromisoformat(record['created_at'])
               if created.tzinfo is None:
                   return None
-              if created.strftime('%Y%m%dT%H%M%SZ') != folder.name[7:23]:
+              if created.strftime('%Y%m%dT%H%M%SZ') != folder.name.split('-')[2]:
                   return None
               return record, created
           except (KeyError, ValueError, TypeError, OSError):
@@ -200,13 +216,17 @@
               require_private(partial / 'manifest.json')
               mount_check(root)
               publish_attempts = publish(root, partial, final)
-              records = []
+              records, removed, protected = [], [], []
               for folder in destination.iterdir():
                   found = owned(folder, host, kind)
-                  if found:
+                  if not found:
+                      continue
+                  # Altarchive ohne Nutzdaten duerfen keinen brauchbaren Stand verdraengen.
+                  if has_payload(folder / 'backup.tar.gz'):
                       records.append((folder, found[0], found[1]))
+                  else:
+                      protected.append(folder.name)
               keep = keep_ids(records, policy, now)
-              removed, protected = [], []
               for folder, old, created in records:
                   if folder.name in keep:
                       continue

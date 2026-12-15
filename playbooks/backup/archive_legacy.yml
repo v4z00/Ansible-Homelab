@@ -10,6 +10,7 @@
     ansible.builtin.include_tasks: tasks/preflight.yml
   - name: Verschiebung anzeigen oder ausführen
     ansible.builtin.command:
+      expand_argument_vars: false
       argv:
       - '{{ backup_controller_python }}'
       - '-'
