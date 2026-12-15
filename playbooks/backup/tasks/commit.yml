@@ -137,8 +137,14 @@
               if created.strftime('%Y%m%dT%H%M%SZ') != folder.name.split('-')[2]:
                   return None
               return record, created
-          except (KeyError, ValueError, TypeError, OSError):
+          except (AttributeError, KeyError, ValueError, TypeError, OSError):
               return None
+
+      def intact(folder, record):
+          try:
+              return all(digest(folder / name) == checksum for name, checksum in record['files'].items())
+          except OSError:
+              return False
 
       def keep_ids(records, policy, now):
           keep = set()
@@ -221,11 +227,14 @@
                   found = owned(folder, host, kind)
                   if not found:
                       continue
-                  # Altarchive ohne Nutzdaten duerfen keinen brauchbaren Stand verdraengen.
-                  if has_payload(folder / 'backup.tar.gz'):
+                  # Veraenderte oder leere Archive duerfen keinen brauchbaren Stand verdraengen.
+                  if intact(folder, found[0]) and has_payload(folder / 'backup.tar.gz'):
                       records.append((folder, found[0], found[1]))
                   else:
                       protected.append(folder.name)
+              if final not in [folder for folder, _, _ in records]:
+                  raise RuntimeError('Neue Sicherung nach der Veroeffentlichung nicht bestaetigt; '
+                                     'keine Retention ausgefuehrt: ' + str(final))
               keep = keep_ids(records, policy, now)
               for folder, old, created in records:
                   if folder.name in keep:
@@ -233,7 +242,7 @@
                   mount_check(root)
                   safe(folder)
                   current = owned(folder, host, kind)
-                  if not current or current[0] != old or any(digest(folder / name) != checksum for name, checksum in old['files'].items()):
+                  if not current or current[0] != old or not intact(folder, old):
                       protected.append(folder.name)
                       continue
                   for name in old['files']:

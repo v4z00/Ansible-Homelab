@@ -12,6 +12,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import yaml
 
@@ -199,6 +200,15 @@ class SecretExclusion(Fixture):
         os.link(self.source / 'SSS1', self.source / 'other-name.bak')
         self.assert_kept_only('keep')
 
+    def test_wrapped_and_utf16_shares_are_excluded(self):
+        (self.source / 'keep').write_text('keep')
+        (self.source / 'keep-utf16').write_text('Use SSS1 or SSS2 shares.', encoding='utf-16')
+        for index, separator in enumerate(('\n', '\r\n  ', '\t', ' ')):
+            wrapped = separator.join(SHARE[i : i + 2] for i in range(0, len(SHARE), 2))
+            for encoding in ('utf-8', 'utf-16', 'utf-16-le', 'utf-16-be'):
+                (self.source / f'share-{index}-{encoding}').write_bytes(wrapped.encode(encoding))
+        self.assert_kept_only('keep', 'keep-utf16')
+
     def test_output_folder_behind_symlinked_parent_is_excluded(self):
         (self.source / 'keep').write_text('keep')
         (self.source / 'data/SSS/ausgaben').mkdir(parents=True)
@@ -294,6 +304,47 @@ class Publication(Fixture):
         report = json.loads(result.stdout)
         self.assertEqual((report['removed'], report['protected']), ([], [empty.name]))
         self.assertTrue(usable.is_dir())
+
+    def test_changed_archive_does_not_displace_an_intact_one(self):
+        # Both fall into the same month; the newer one is readable but no longer matches its checksum.
+        month = datetime.now(UTC).replace(day=1) - timedelta(days=40)
+        intact = self.old(datetime.now(UTC) - month.replace(day=10))
+        changed = self.old(datetime.now(UTC) - month.replace(day=12))
+        tar(changed / 'backup.tar.gz', {'old': b'changed'})
+        tar(self.archive, {'file': b'x'})
+        result = self.publish(policy={'days': 1, 'weeks': 0, 'months': 12})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual((report['removed'], report['protected']), ([], [changed.name]))
+        self.assertTrue(intact.is_dir())
+
+    def test_invalid_manifests_are_left_alone(self):
+        folders = []
+        for invalid in ([], {'files': ['backup.tar.gz']}, {'files': {'backup.tar.gz': None}}, {'created_at': 'x'}):
+            folder = self.old(timedelta(days=40 + len(folders)))
+            manifest = folder / 'manifest.json'
+            record = {**json.loads(manifest.read_text()), **invalid} if invalid else invalid
+            manifest.write_text(json.dumps(record))
+            folders.append(folder)
+        tar(self.archive, {'file': b'x'})
+        result = self.publish()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)['removed'], [])
+        self.assertTrue(all((folder / 'backup.tar.gz').is_file() for folder in folders))
+
+    def test_unconfirmed_new_archive_stops_retention(self):
+        expired = self.old(timedelta(days=40))
+        tar(self.archive, {'file': b'x'})
+        code = script('tasks/commit.yml')
+        call = 'publish_attempts = publish(root, partial, final)'
+        self.assertEqual(code.count(call), 1)
+        # Simulate storage that damages the archive right after publication.
+        code = code.replace(call, call + "; (final / 'backup.tar.gz').write_bytes(b'damaged')")
+        with patch(f'{__name__}.script', return_value=code):
+            result = self.publish()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('keine Retention', result.stderr)
+        self.assertTrue((expired / 'backup.tar.gz').is_file())
 
 
 class Restore(Fixture):

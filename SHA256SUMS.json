@@ -171,83 +171,83 @@
       "mode": "0644"
     },
     "descriptions/commands/backup-archive-apply.md": {
-      "sha256": "fd57d9530e8173e2391cf9303e7649e49db05fdcc56528652c5fcac0985c8984",
+      "sha256": "0fd96b25de6ae6bf391efca3c771c8f6ad91e270c22da99e94640eea98ed70f1",
       "mode": "0644"
     },
     "descriptions/commands/backup-archive-preview.md": {
-      "sha256": "b3b14990e44c9efdea96eb09c3646c712fd1e429685fcfab7649bb1a4731461d",
+      "sha256": "c0222448c10a9cb8c38de949e21a27f14cb3d193d9750126e62bc42608e447a0",
       "mode": "0644"
     },
     "descriptions/commands/backup-playbook.md": {
-      "sha256": "cf92028c827aeda0c5a4199290dd3b3096297de2f4af5cbec195ae7c40f38361",
+      "sha256": "880c1ec0fb672484b92f526a0b138bacd89ae6c489cc2b61b3cb0159847a8ee8",
       "mode": "0644"
     },
     "descriptions/commands/backup.md": {
-      "sha256": "97c6356c1cc7e1593754a4ef43ec5cd94c2b28f5d796792bbc188cb648fda277",
+      "sha256": "417678eb638d5baeba73a66732e682027c82855dafcb80128dd50c790ddb613f",
       "mode": "0644"
     },
     "descriptions/commands/controller-backup.md": {
-      "sha256": "3b5458b9f7ec559c2ffa7e30c8ea35045a120b4e0b0cb27cf79b795889c81a58",
+      "sha256": "c2849d7159c29b2ed108884cc5e9da1be3ca25ff03fd18b5b4e270eeee44f556",
       "mode": "0644"
     },
     "descriptions/commands/dns-check.md": {
-      "sha256": "c5cf9f9058bc717a1b43cca1c9872d367080629f7034f353a01266a0cd41bf0e",
+      "sha256": "2e0cbd59242c28547ea2c9b56354335cb1dec92f271516a8813f818704d91ca5",
       "mode": "0644"
     },
     "descriptions/commands/openwrt-channel.md": {
-      "sha256": "87eda84f2d83e771bd5705fae4eaae62bb9f5e8d3a115519530cd81ff2184ddc",
+      "sha256": "10660dade6d48987f0707314f4010e82c56c306c9f139cde3f507dbde966726c",
       "mode": "0644"
     },
     "descriptions/commands/openwrt-clients.md": {
-      "sha256": "6fc86078525702fc655e1e69f764d475c13150d7c221529cfa60481e32fedcee",
+      "sha256": "b77ea81c09a0fda52ebcc6141b268ae890806b01253e377c8f16dd3e2914ed50",
       "mode": "0644"
     },
     "descriptions/commands/openwrt-config-diff.md": {
-      "sha256": "34e7b09b8f8d03eeacc24174aea681c010bc15b9d1ead068806bab15a64ac5b3",
+      "sha256": "1ca2ed67a2a63c7e1a363994e411e5dfdd266dbde75f7d239ef77cc4a5c8de56",
       "mode": "0644"
     },
     "descriptions/commands/openwrt-gui-off.md": {
-      "sha256": "9f5f1ea351a9069e4e66a031920a68403938a98f1fb32f67942a4b1b6ad7676e",
+      "sha256": "2799c11806f9cfe3584fa1e133d07b3414e3cc50adb745efc2e6e557c28ea5e1",
       "mode": "0644"
     },
     "descriptions/commands/openwrt-gui-on.md": {
-      "sha256": "0bf917dbe568efe21931ca1d0d0f63ffffc5e7ac7d8e9dc05ca7c17385aaf26e",
+      "sha256": "680169419baeba8a5b83d86758b6deeda4bc5cefa694edb8e07cc795360546ce",
       "mode": "0644"
     },
     "descriptions/commands/openwrt-health.md": {
-      "sha256": "033cd14eaef1ffdd35e33ebf008ced45354630b9a53bbd601e439812375c2b12",
+      "sha256": "03bb3d454c9e6d1d38a6130950d1635a4c15ab22df3de8f8c6451e88a62edbb0",
       "mode": "0644"
     },
     "descriptions/commands/openwrt-mac-vlans.md": {
-      "sha256": "d79d1a77ceebcc90e0bae2612edb181458ae6f6a73290e923fa49c1e751b9e80",
+      "sha256": "0d2f3dedc2de0a59ba4c364f50c9fa628dba69e52fa90286372d78bb823b3dbb",
       "mode": "0644"
     },
     "descriptions/commands/openwrt-package-diff.md": {
-      "sha256": "c1e3babc769b6631223028e96042105f9e59e8fc259e2a1dc99e967db7328ccd",
+      "sha256": "dbca1de521875536766d448874d2e66915489fd987bdb968bdd87ba48adc7530",
       "mode": "0644"
     },
     "descriptions/commands/openwrt-reboot.md": {
-      "sha256": "e37d75d2d806c05e0293d7c85fc26377b6e1283fbc5870e8dc31671129d7073d",
+      "sha256": "3f113e7424f5c461a8ed3df1042c26c3148f729cb247b5e8100749df34957e24",
       "mode": "0644"
     },
     "descriptions/commands/schedules.md": {
-      "sha256": "73b1a74e62a8729db2b04278c81e56b2c84eb166ace8664ce47f7521cc5967d8",
+      "sha256": "8babb6a5d107a3d9da0539efcc5f6e6994d46e8c08f379bf5dd3959cc3c9c7af",
       "mode": "0644"
     },
     "descriptions/commands/truenas-routing.md": {
-      "sha256": "65dcdde5fa59091939a2ea89171055d2e9d4a087f12dc7d6b8fa8da7a18e059e",
+      "sha256": "d28d5856b72bc369b8a7fc94101cc8b5a33a5ce08891a73f2a20e04bc033c74a",
       "mode": "0644"
     },
     "descriptions/commands/wan-check.md": {
-      "sha256": "4f22050b4c2a106543fb2fe3acb41333b0dffe4c8a1dfe8364b7fad1362efb05",
+      "sha256": "aa6431cb784d79a314ae01af8d2d1338855488d5aaad0836ce77b1bec85182db",
       "mode": "0644"
     },
     "descriptions/commands/zfs-optimize.md": {
-      "sha256": "53297cf16c7b4ba82db856c23b0ba9326810fa8b404b92fa93ec4033ef28fdfc",
+      "sha256": "ee4f2f63a9f7e6ccc6c8d980875d9fa9ee0244dc2b65297d46b29a67f36c1946",
       "mode": "0644"
     },
     "descriptions/commands/zsh.md": {
-      "sha256": "77e86d0afb83f9a9168af1dc917d2b1dee469e1e2dd61455ad055cd6b8594eb4",
+      "sha256": "a68868235f595014704b68dea63b93a6c8159ea871cebe546f03d0b9eec74c38",
       "mode": "0644"
     },
     "descriptions/configurations/examples__homelab_settings.example.md": {
@@ -443,11 +443,11 @@
       "mode": "0755"
     },
     "playbooks/backup/tasks/commit.yml": {
-      "sha256": "f918b82ed842fed1b27f137bc394b6993730c7198f44f425bf0b4468f350bf15",
+      "sha256": "2914bb065a6f94ba8fda1b651ba0efb1f0854d4da4a96ba8ee05b5b8501c6416",
       "mode": "0644"
     },
     "playbooks/backup/tasks/linux.yml": {
-      "sha256": "b20a1bd1d0bf8efa7c0a9fea3cb81c3ca7e378a680938e8d9f8e1a107d8c5757",
+      "sha256": "62d7bf2012674d9eb76a84ac2182c3e7f82191a14a76ab4bcbbae58d98a231e6",
       "mode": "0644"
     },
     "playbooks/backup/tasks/load_defaults.yml": {
@@ -591,7 +591,7 @@
       "mode": "0644"
     },
     "tools/job_tests/test_backup_archive.py": {
-      "sha256": "917d3211bfa7fd89aeb1c7ed759d6b81eb4e92a1b963d11430bd37b0c6fba659",
+      "sha256": "2ce074525a69aca7ad392a2468a05c96dfe902b6dea981642aa68d3b7f324a20",
       "mode": "0644"
     },
     "tools/job_tests/test_backup_summary.py": {
@@ -607,15 +607,15 @@
       "mode": "0644"
     },
     "update_check/integrity.json": {
-      "sha256": "5c2514b1685ffc30a88bf617fdb92470feebd0da5af3916f1ec276c5a7ffce6b",
+      "sha256": "944a8d274b9929d91feba6018c41b84c478d9c4225c328c1b66620962e198af6",
       "mode": "0644"
     },
     "update_check/manifests/controller_basis.json": {
-      "sha256": "4c345e5ce7a9215b8b1d33f6b4bd441d6f003eec2cf08ec8a641a57103969fbb",
+      "sha256": "2d6ae92c2c1e590813ae90094b193931f77a378fb80cdb73938b62af76ef80f7",
       "mode": "0644"
     },
     "update_check/manifests/tls_tasks.json": {
-      "sha256": "db2a4c59c9db043ee0561c4ed25ca5d5b01c0b808d6b56fd88dadea1cad3cb24",
+      "sha256": "6d58a0eb108f395caf2c1da486e1a284ffcdafb53ff07ee112fd1bf7e9666a92",
       "mode": "0644"
     },
     "update_check/profile.json": {
@@ -627,11 +627,11 @@
       "mode": "0644"
     },
     "update_check/settings_catalog.json": {
-      "sha256": "7b9556b5b940cbe1ced04740ab356ae7c8205a782aa1c85e7687c92919c2e056",
+      "sha256": "33248ac0c7c247ec7404de1c9a2fd8ccdf2ac96c418a6910f8b70659aa170275",
       "mode": "0644"
     },
     "update_check/settings_contract.json": {
-      "sha256": "03e5bc088cae6afa00a13f8172d74cf26612b2cf1e8c22b1d7362ec76266030f",
+      "sha256": "f4f40aecbab0a25b4050c2479b1d2b6c958d65771541099ef0cb5d8332130272",
       "mode": "0644"
     }
   }

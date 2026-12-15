@@ -1138,6 +1138,12 @@
       "key": "apache_private_key_target",
       "type": "string",
       "required": false
+    },
+    {
+      "key": "ssh_rollback_timeout_seconds",
+      "type": "integer",
+      "required": false,
+      "feature": "ssh_hardening"
     }
   ],
   "notification_registry": "artifacts/script-library/lib/data/notification-channels.tsv",
