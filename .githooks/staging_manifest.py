@@ -37,6 +37,8 @@ REPO_FILES = CODE_FILES | {
     ".gitignore",
     "LICENSE",
     "README.md",
+    "INSTALL.de.md",
+    "INSTALL.md",
     "README.de.md",
     MANIFEST,
     ".github/CODEOWNERS",

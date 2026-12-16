@@ -1,30 +1,79 @@
-[English](README.md) · [Deutsch](README.de.md)
+🇬🇧 [English](README.md) | 🇩🇪 [Deutsch](README.de.md)
 
 # Ansible-Homelab
 
 [![CI (staging)](https://github.com/v4z00/Ansible-Homelab/actions/workflows/ci.yml/badge.svg?branch=staging)](https://github.com/v4z00/Ansible-Homelab/actions/workflows/ci.yml?query=branch%3Astaging)
 
-These are the playbooks I use for recurring homelab maintenance. The profile adds backups, OpenWrt maintenance and storage tasks to [Ansible-Allgm](https://github.com/v4z00/Ansible-Allgm). A fresh installation brings in the base automatically.
+An infrastructure overlay for [Ansible-Allgm](https://github.com/v4z00/Ansible-Allgm/blob/main/README.md), not an independent controller replacement. It adds backup, OpenWrt and storage maintenance. Development and testing happen on `staging`; stable releases come from `main`. AI assists development; report unexpected behavior with a sanitized example and version.
 
-## What a maintenance run looks like
+## Contents
 
-For a monthly access-point restart, put the APs into waves and mark the admin AP you use to reach the network. The playbook works through the waves and leaves the admin AP until last. The controller can run the job in tmux, so losing Wi-Fi on the laptop does not end the run. [OpenWrt restart and scheduling](descriptions/commands/openwrt-reboot.md)
+- [Architecture](#architecture)
+- [Requirements and installation](#requirements-and-installation)
+- [Usage and examples](#usage-and-examples)
+- [Updates and troubleshooting](#updates-and-troubleshooting)
+- [Security and documentation](#security-and-documentation)
+- [Ecosystem](#ecosystem)
 
-| Area | Start here |
-| --- | --- |
-| Backups | [Backup command](descriptions/commands/backup.md) and [backup playbooks](playbooks/backup/) for controller configuration, cron, fstab and OpenWrt. |
-| Networking | [OpenWrt playbooks](playbooks/network/openwrt/) to compare configurations and packages or inspect wireless clients. |
-| Storage | [TrueNAS routing](descriptions/commands/truenas-routing.md) and [ZFS properties](descriptions/commands/zfs-optimize.md). |
+## Architecture
 
-## Get started
+| Directory | Purpose |
+|---|---|
+| `bin/` | Controller command extensions |
+| `examples/` | Example configuration, not an inventory for your network |
+| `playbooks/` | Backup, network and storage entry points |
+| `roles/` | Tasks used by playbooks |
+| `scripts/` | Supporting scripts |
+| `tools/` | Controller tooling |
+| `update_check/` | Profile and update metadata |
 
-Use the [Debian installation guide](descriptions/configurations/installation-homelab.md) for a new controller or the migration preview for an existing one. The repository ships examples. Keep your own inventory, backup paths and credentials on your controller. After installation, run these commands from its project directory:
+## Requirements and installation
+
+Use Debian 12 or 13 with the Allgm controller prerequisites, administrative rights, network access to the release sources, and independently provisioned release trust. See [installation](INSTALL.md) and the [Allgm installation guide](https://github.com/v4z00/Ansible-Allgm/blob/main/INSTALL.md). The public source requires no token. A fresh Homelab installation includes the base; its installer requires the separately provisioned bootstrap and keys.
+
+After following the prerequisites, the signed bootstrap can install the profile:
 
 ```sh
+sudo /usr/bin/python3 -I -B /usr/local/lib/ansible-controller/tools/release_bootstrap.py --profile Homelab --lang en
+```
+
+Check the result from the installed controller directory:
+
+```sh
+cd /root/ansible
 bin/control module-versions
 bin/control list
 ```
 
-[Commands](descriptions/commands/) · [Playbooks](descriptions/playbooks/) · [Roles](descriptions/roles/) · [Changelog](descriptions/releases/homelab.md)
+## Usage and examples
 
-I develop and test on `staging`. Stable releases come from `main`. I use AI to help write and maintain the playbooks. If a run behaves differently on your setup, an issue with the command and version is welcome. [GitHub releases](https://github.com/v4z00/Ansible-Homelab/releases) · [MIT license](LICENSE)
+Keep actual inventory, site variables, credentials and backup destinations outside the examples. Review targets, permissions, restore procedures and network connectivity before executing jobs. Backups and storage operations can change or expose data; router and access-point maintenance can interrupt access. For AP restarts, arrange waves and identify the administrative AP so it is handled last; a controller-side tmux session can survive a laptop Wi-Fi interruption. See [OpenWrt restart and scheduling](descriptions/commands/openwrt-reboot.md).
+
+| Area | References |
+|---|---|
+| Backups | [Command](descriptions/commands/backup.md), [playbooks](playbooks/backup/) for controller configuration, cron, fstab and OpenWrt |
+| Network | [OpenWrt playbooks](playbooks/network/openwrt/) for configuration, packages and wireless clients |
+| Storage | [TrueNAS routing](descriptions/commands/truenas-routing.md), [ZFS properties](descriptions/commands/zfs-optimize.md) |
+
+The wrapper `install.sh` selects `--profile Homelab` internally; `install-controller --allgm PATH` selects a local Allgm checkout. They have different trust and execution requirements; see [installation](INSTALL.md) for options and the explicit local-checkout caveat.
+
+## Updates and troubleshooting
+
+Preview an update and inspect its plan and conflicts before applying the exact plan hash. Include previously registered modules. Back up the controller and test restoration first. `bin/control module-versions` and `bin/control list` help identify the installed state; consult [installation](INSTALL.md#update-verification-and-rollback) for verification and rollback. A rollback writes controller code and does not undo changes made to managed hosts. Missing bootstrap or keys require provisioning trust, not bypassing verification.
+
+## Security and documentation
+
+Never publish credentials, inventories or private data. Limit SSH and privilege escalation to approved targets. Review job-specific effects before running; do not assume a check or preview reverses changes. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+
+[Installation](INSTALL.md) · [Existing Debian installation and migration guide](descriptions/configurations/installation-homelab.md) · [Commands](descriptions/commands/) · [Playbooks](descriptions/playbooks/) · [Roles](descriptions/roles/) · [Changelog](descriptions/releases/homelab.md) · [Releases](https://github.com/v4z00/Ansible-Homelab/releases) · [MIT license](LICENSE)
+
+## Ecosystem
+
+| Project | Purpose |
+|---|---|
+| [Ansible-Allgm](https://github.com/v4z00/Ansible-Allgm/blob/main/README.md) | Controller, inventory and signed updates |
+| [Ansible-Homelab](README.md) | Additional infrastructure roles for the controller |
+| [Ansible-TUI](https://github.com/v4z00/Ansible-TUI/blob/main/README.md) | Terminal interface, catalog and jobs |
+| [Ansible-SSS](https://github.com/v4z00/Ansible-SSS/blob/main/README.md) | Secret sharing as a separate project or add-on |
+| [Windows-Core-DC](https://github.com/v4z00/Windows-Core-DC/blob/main/README.md) | PowerShell tools for domain controllers |
+| [V4Z00-Mail-Relay](https://github.com/v4z00/V4Z00-Mail-Relay/blob/main/README.md) | SMTP relay with Postfix and Compose (WIP) |

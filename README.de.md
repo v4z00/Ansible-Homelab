@@ -1,31 +1,79 @@
-[English](README.md) · [Deutsch](README.de.md)
+🇬🇧 [English](README.md) | 🇩🇪 [Deutsch](README.de.md)
 
 # Ansible-Homelab
 
 [![CI (staging)](https://github.com/v4z00/Ansible-Homelab/actions/workflows/ci.yml/badge.svg?branch=staging)](https://github.com/v4z00/Ansible-Homelab/actions/workflows/ci.yml?query=branch%3Astaging)
 
-Hallöchen, hier sammle ich die Playbooks, die ich im Homelab immer wieder brauche, etwa für Backups und die Wartung von OpenWrt. Die gemeinsame Basis ist [Ansible-Allgm](https://github.com/v4z00/Ansible-Allgm). Auf einem frischen Controller installiert der Homelab-Installer sie gleich mit.
+Infrastruktur-Overlay für [Ansible-Allgm](https://github.com/v4z00/Ansible-Allgm/blob/main/README.de.md), kein eigenständiger Controller-Ersatz. Es ergänzt Sicherungen, OpenWrt- und Speicherwartung. Entwicklung und Tests erfolgen auf `staging`, stabile Releases kommen aus `main`. KI unterstützt die Entwicklung; unerwartetes Verhalten bitte mit bereinigtem Beispiel und Version melden.
 
-## Ein typischer Wartungslauf
+## Inhaltsverzeichnis
 
-Für den monatlichen Neustart teilst du deine OpenWrt-APs in Gruppen ein. Den Admin-AP, über den du selbst verbunden bist, trägst du gesondert ein. Das Playbook arbeitet die Gruppen nacheinander ab, der Admin-AP kommt zuletzt. Läuft der Auftrag auf dem Controller in tmux, übersteht er auch einen WLAN-Abbruch am Laptop. [OpenWrt-Neustart und Zeitplan](descriptions/commands/openwrt-reboot.md)
+- [Architektur](#architektur)
+- [Voraussetzungen und Installation](#voraussetzungen-und-installation)
+- [Nutzung und Beispiele](#nutzung-und-beispiele)
+- [Updates und Fehlerdiagnose](#updates-und-fehlerdiagnose)
+- [Sicherheit und Dokumentation](#sicherheit-und-dokumentation)
+- [Ökosystem](#ökosystem)
 
-| Bereich | Einstieg |
-| --- | --- |
-| Sicherungen | [Backup-Befehl](descriptions/commands/backup.md) und [Playbooks](playbooks/backup/) für Controller-Konfiguration, Cron, fstab und OpenWrt. |
-| Netzwerk | [OpenWrt-Playbooks](playbooks/network/openwrt/) für Konfigurationsvergleiche, Paketlisten und WLAN-Clients. |
-| Speicher | [TrueNAS-Routen](descriptions/commands/truenas-routing.md) und [ZFS-Eigenschaften](descriptions/commands/zfs-optimize.md). |
+## Architektur
 
-Auf dem installierten Controller zeigt `bin/control module-versions` die Module und `bin/control list` die Befehle. Dein Inventory, deine Sicherungspfade und Zugangsdaten gehören auf den Controller.
+| Verzeichnis | Zweck |
+|---|---|
+| `bin/` | Erweiterungen der Controller-Befehle |
+| `examples/` | Beispielkonfiguration, kein Inventar für das eigene Netz |
+| `playbooks/` | Einstiege für Sicherung, Netzwerk und Speicher |
+| `roles/` | Aufgaben der Playbooks |
+| `scripts/` | Hilfsskripte |
+| `tools/` | Controller-Werkzeuge |
+| `update_check/` | Profil- und Update-Metadaten |
 
-Ich entwickle die Playbooks mit KI-Unterstützung. Wenn etwas bei dir anders läuft als beschrieben, freue ich mich über ein Issue.
+## Voraussetzungen und Installation
 
-Der Projektcode steht unter der [MIT-Lizenz](LICENSE).
+Debian 12 oder 13, die Allgm-Controller-Voraussetzungen, Administratorrechte, Netzwerkzugang zu den Release-Quellen und eine unabhängig eingerichtete Release-Vertrauensbasis werden benötigt. Siehe [Installation](INSTALL.de.md) und [Allgm-Installationsanleitung](https://github.com/v4z00/Ansible-Allgm/blob/main/INSTALL.de.md). Für die öffentliche Quelle ist kein Token nötig. Eine frische Homelab-Installation bringt die Basis mit; Bootstrap und Schlüssel müssen vorher bereitgestellt werden.
 
-[Changelog](descriptions/releases/homelab.md) · [GitHub-Releases](https://github.com/v4z00/Ansible-Homelab/releases)
+Nach Einrichtung der Voraussetzungen installiert der signierte Bootstrap das Profil:
 
-Ich entwickle und teste auf `staging`. Freigegebene Änderungen kommen nach `main`.
+```sh
+sudo /usr/bin/python3 -I -B /usr/local/lib/ansible-controller/tools/release_bootstrap.py --profile Homelab --lang de
+```
 
-- [Auf Debian installieren oder einen bestehenden Controller übernehmen](descriptions/configurations/installation-homelab.md)
-- [Backups](descriptions/commands/backup.md) · [OpenWrt-APs neu starten](descriptions/commands/openwrt-reboot.md)
-- [Befehle](descriptions/commands/) · [Playbooks](descriptions/playbooks/) · [Rollen](descriptions/roles/)
+Ergebnis im installierten Controller-Verzeichnis prüfen:
+
+```sh
+cd /root/ansible
+bin/control module-versions
+bin/control list
+```
+
+## Nutzung und Beispiele
+
+Echtes Inventar, Standortvariablen, Zugangsdaten und Sicherungsziele getrennt von den Beispielen pflegen. Vor Aufträgen Ziele, Rechte, Wiederherstellung und Netzwerkverbindung prüfen. Sicherungs- und Speicherarbeiten können Daten ändern oder offenlegen; Router- und AP-Wartung kann den Zugang unterbrechen. APs für Neustarts in Wellen einteilen und den administrativen AP kennzeichnen, damit er zuletzt bearbeitet wird; eine tmux-Sitzung auf dem Controller übersteht einen WLAN-Abbruch des Laptops. Siehe [OpenWrt-Neustart und Zeitplan](descriptions/commands/openwrt-reboot.md).
+
+| Bereich | Verweise |
+|---|---|
+| Sicherung | [Befehl](descriptions/commands/backup.md), [Playbooks](playbooks/backup/) für Controller-Konfiguration, Cron, fstab und OpenWrt |
+| Netzwerk | [OpenWrt-Playbooks](playbooks/network/openwrt/) für Konfigurationen, Pakete und WLAN-Clients |
+| Speicher | [TrueNAS-Routen](descriptions/commands/truenas-routing.md), [ZFS-Eigenschaften](descriptions/commands/zfs-optimize.md) |
+
+Der Wrapper `install.sh` setzt intern `--profile Homelab`; `install-controller --allgm PFAD` wählt einen lokalen Allgm-Checkout. Vertrauens- und Ausführungsvoraussetzungen unterscheiden sich; Optionen und Hinweise zu lokalen Checkouts stehen in der [Installation](INSTALL.de.md).
+
+## Updates und Fehlerdiagnose
+
+Update zunächst als Vorschau ausführen, Plan und Konflikte prüfen und erst dann den exakten Plan-Hash anwenden. Bereits registrierte Module mitgeben. Controller sichern und Wiederherstellung vorher testen. `bin/control module-versions` und `bin/control list` zeigen den installierten Stand; [Installation](INSTALL.de.md#update-prüfung-und-rückweg) erläutert Prüfung und Rückweg. Der Rückweg schreibt Controller-Code und macht Änderungen auf Zielsystemen nicht rückgängig. Fehlen Bootstrap oder Schlüssel, Vertrauensbasis einrichten statt Prüfung zu umgehen.
+
+## Sicherheit und Dokumentation
+
+Keine Zugangsdaten, Inventare oder privaten Daten veröffentlichen. SSH und Rechteausweitung auf freigegebene Ziele beschränken. Auswirkungen jedes Auftrags vorab prüfen; Vorschau oder Check machen Änderungen nicht rückgängig. Sicherheitslücken vertraulich gemäß [SECURITY.md](SECURITY.md) melden.
+
+[Installation](INSTALL.de.md) · [Bestehende Debian-Installations- und Migrationsanleitung](descriptions/configurations/installation-homelab.md) · [Befehle](descriptions/commands/) · [Playbooks](descriptions/playbooks/) · [Rollen](descriptions/roles/) · [Changelog](descriptions/releases/homelab.md) · [Releases](https://github.com/v4z00/Ansible-Homelab/releases) · [MIT-Lizenz](LICENSE)
+
+## Ökosystem
+
+| Projekt | Aufgabe |
+|---|---|
+| [Ansible-Allgm](https://github.com/v4z00/Ansible-Allgm/blob/main/README.de.md) | Controller-Basis, Inventar und signierte Updates |
+| [Ansible-Homelab](README.de.md) | Ergänzende Infrastrukturrollen für den Controller |
+| [Ansible-TUI](https://github.com/v4z00/Ansible-TUI/blob/main/README.de.md) | Terminaloberfläche, Katalog und Aufträge |
+| [Ansible-SSS](https://github.com/v4z00/Ansible-SSS/blob/main/README.de.md) | Geheimnisteilung als eigenes Projekt oder Add-on |
+| [Windows-Core-DC](https://github.com/v4z00/Windows-Core-DC/blob/main/README.de.md) | PowerShell-Werkzeuge für Domänencontroller |
+| [V4Z00-Mail-Relay](https://github.com/v4z00/V4Z00-Mail-Relay/blob/main/README.de.md) | SMTP-Relay mit Postfix und Compose (WIP) |
