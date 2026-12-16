@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.9 – 2026-12-16
+
+Backup retention preserves intact archives if a newer archive is empty or damaged. Recovery-share files are excluded from backup archives.
+
+Die Backup-Aufbewahrung erhält intakte Archive, wenn ein neueres Archiv leer oder beschädigt ist. Wiederherstellungsanteile werden aus Backup-Archiven ausgeschlossen.
+
 ## 0.5.8 – 2026-12-06
 
 Use the repository Ruff rules and grouped staging dependency updates.
