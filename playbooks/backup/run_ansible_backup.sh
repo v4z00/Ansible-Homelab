@@ -6,7 +6,8 @@ cd "${ROOT_DIR}" || exit
 EXTRA_ARGS=("$@")
 PLAYBOOK_RUNNER=ansible-playbook
 JOBS_DATABASE=''
-if [[ -f config/script_jobs_controller.json && -f lib/control/helpers.sh ]]; then
+# SCRIPT_JOBS_CALLBACK=0 schaltet wie in Allgm die zentrale Erfassung ab.
+if [[ "${SCRIPT_JOBS_CALLBACK:-1}" != 0 && -f config/script_jobs_controller.json && -f lib/control/helpers.sh ]]; then
     export CONTROL_PROJECT_ROOT="${ROOT_DIR}"
     source lib/control/helpers.sh
     PLAYBOOK_RUNNER=run_playbook_with_jobs

@@ -183,7 +183,7 @@
       "mode": "0644"
     },
     "descriptions/commands/backup.md": {
-      "sha256": "417678eb638d5baeba73a66732e682027c82855dafcb80128dd50c790ddb613f",
+      "sha256": "2d452940f88e845d10c35922d26c9edab3fb0faec8db89be0fb4e6d3eb500a26",
       "mode": "0644"
     },
     "descriptions/commands/controller-backup.md": {
@@ -439,7 +439,7 @@
       "mode": "0644"
     },
     "playbooks/backup/run_ansible_backup.sh": {
-      "sha256": "01da99b8f307c268d434a9bce83d55da14fbf3d436065462bf32ae31e72962c4",
+      "sha256": "31c28a00227f17846472f0df41021a7ff571b3432f1831841a7d2b0360e7c2b9",
       "mode": "0755"
     },
     "playbooks/backup/tasks/commit.yml": {
@@ -595,7 +595,7 @@
       "mode": "0644"
     },
     "tools/job_tests/test_backup_summary.py": {
-      "sha256": "46e86d74191040f6d819b2f96cdbaaa609ef9c3efe2afeb7196741cf3fa7eb5f",
+      "sha256": "4d7a6fe174c561d361ff523c83581ebe624232e2c755b203cb7e29e25074e386",
       "mode": "0644"
     },
     "tools/zsh_tests/test_zsh_tls_environment.py": {
@@ -607,11 +607,11 @@
       "mode": "0644"
     },
     "update_check/integrity.json": {
-      "sha256": "944a8d274b9929d91feba6018c41b84c478d9c4225c328c1b66620962e198af6",
+      "sha256": "750ebb803c503b1eca3cca44445398287fc1177fd75dc977c75863140db7c6f5",
       "mode": "0644"
     },
     "update_check/manifests/controller_basis.json": {
-      "sha256": "2d6ae92c2c1e590813ae90094b193931f77a378fb80cdb73938b62af76ef80f7",
+      "sha256": "09936f1e6197653b67a05ae48c5df5049dc58b1110e4d2533e8902e2cdc3636d",
       "mode": "0644"
     },
     "update_check/manifests/tls_tasks.json": {

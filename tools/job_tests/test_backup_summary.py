@@ -51,6 +51,7 @@ case " $* " in
     exit 0 ;;
 esac
 echo "play $*" >> "$TRACE"
+case "$1" in *"/notify.yml") [ -z "$SUMMARY_COPY" ] || cp "${3#*=}" "$SUMMARY_COPY";; esac
 case "$1" in *"$FAIL_PLAYBOOK") [ -z "$FAIL_PLAYBOOK" ] || exit 17;; esac
 if [ -n "$ANSIBLE_BACKUP_RECEIPT" ] && [ -z "$SKIP_PUBLICATION" ]; then
   echo published >> "$ANSIBLE_BACKUP_RECEIPT"
@@ -68,6 +69,7 @@ exit 0
             FAIL_PLAYBOOK='',
             SKIP_PUBLICATION='',
         )
+        self.env.pop('SCRIPT_JOBS_CALLBACK', None)
 
     def central(self, notify_operations=False):
         (self.root / 'config').mkdir()
@@ -144,6 +146,63 @@ exit 0
         self.assertNotIn('play ', trace)
         self.assertNotIn('captured ', trace)
         self.assertNotIn('notify.yml', trace)
+
+    def opt_out(self):
+        """Any use of the shared helpers would leave a trace."""
+        self.central(notify_operations=True)
+        with (self.root / 'lib/control/helpers.sh').open('a') as helper:
+            helper.write('echo helper-loaded >> "$TRACE"\n')
+        self.env['SCRIPT_JOBS_CALLBACK'] = '0'
+
+    def assert_direct_only(self, trace):
+        for central in ('helper-loaded', 'captured ', 'recorded-failure '):
+            self.assertNotIn(central, trace)
+        self.assertFalse((self.root / 'controller.db').exists())
+
+    def test_explicit_callback_keeps_central_capture(self):
+        self.central()
+        self.env['SCRIPT_JOBS_CALLBACK'] = '1'
+        self.assertEqual(self.run_cycle().returncode, 0)
+        trace = self.trace.read_text()
+        self.assertEqual((trace.count('captured '), trace.count('notify.yml')), (7, 0))
+
+    def test_callback_opt_out_runs_directly_and_notifies_once(self):
+        self.opt_out()
+        result = self.run_cycle()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        trace = self.trace.read_text()
+        self.assert_direct_only(trace)
+        self.assertEqual(trace.count('play playbooks/backup/backup_'), 7)
+        self.assertEqual(trace.count('notify.yml'), 1)
+
+    def test_callback_opt_out_reports_failures_only_in_the_direct_summary(self):
+        self.opt_out()
+        for variable, value, message, plays in (
+            ('MISSING_GROUP', 'all_script_hosts', 'Keine Zielhosts', 5),
+            ('FAIL_PLAYBOOK', 'backup_scripte.yaml', 'Fehlgeschlagen (Exit 17)', 7),
+            ('SKIP_PUBLICATION', '1', 'Kein veroeffentlichtes Archiv', 7),
+        ):
+            with self.subTest(variable):
+                self.trace.unlink(missing_ok=True)
+                summary = self.root / 'summary'
+                self.env.update({'SUMMARY_COPY': str(summary), variable: value})
+                result = self.run_cycle()
+                self.env[variable] = ''
+                self.assertEqual(result.returncode, 1, result.stderr)
+                trace = self.trace.read_text()
+                self.assert_direct_only(trace)
+                self.assertEqual(trace.count('play playbooks/backup/backup_'), plays)
+                self.assertEqual(trace.count('notify.yml'), 1)
+                self.assertIn(message, summary.read_text())
+                self.assertIn('FEHLERHAFT', summary.read_text())
+
+    def test_callback_opt_out_preview_stays_read_only(self):
+        self.opt_out()
+        self.assertEqual(self.run_cycle('--check').returncode, 0)
+        trace = self.trace.read_text()
+        self.assert_direct_only(trace)
+        self.assertEqual(trace.count('--list-hosts'), 7)
+        self.assertNotIn('play ', trace)
 
     def test_legacy_notification_remains_until_controller_setup(self):
         result = self.run_cycle()

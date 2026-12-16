@@ -168,7 +168,7 @@ bereits gespeicherten Ergebnisse abfragen.
   "source_hashes": {
     "bin/control.d/backup.json": "da3baa21b4a41986dfda5380d273cb177b7158df5a1e829796644f9c3fd6a4f8",
     "bin/control.d/backup.sh": "64a2959ac44fce911cf8726d05de0e080841789ce38fddba80a80a2577c7549b",
-    "playbooks/backup/run_ansible_backup.sh": "01da99b8f307c268d434a9bce83d55da14fbf3d436065462bf32ae31e72962c4",
+    "playbooks/backup/run_ansible_backup.sh": "31c28a00227f17846472f0df41021a7ff571b3432f1831841a7d2b0360e7c2b9",
     "playbooks/backup/tasks/linux.yml": "62d7bf2012674d9eb76a84ac2182c3e7f82191a14a76ab4bcbbae58d98a231e6",
     "playbooks/backup/tasks/commit.yml": "2914bb065a6f94ba8fda1b651ba0efb1f0854d4da4a96ba8ee05b5b8501c6416"
   },
