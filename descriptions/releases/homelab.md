@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.10 – 2026-12-16
+
+`bin/control backup-retention-preview` shows which backups retention would keep, remove or protect, without changing the storage. Each candidate is checked again before removal. Storage errors during cleanup are reported and partly removed folders stay protected. `backup_retention_enabled: false` turns removal off.
+
+`SCRIPT_JOBS_CALLBACK=0` now also applies to the backup wrapper: nothing is recorded centrally and one direct completion report is sent.
+
+Before the first backup run after updating from 0.5.8 or earlier, run the preview, take a snapshot of the storage and test a restore from a separate copy.
+
+`bin/control backup-retention-preview` zeigt, welche Sicherungen die Aufbewahrung behalten, löschen oder schützen würde, ohne den Speicher zu ändern. Jeder Löschkandidat wird vor dem Löschen erneut geprüft. Speicherfehler beim Bereinigen werden gemeldet, teilweise entfernte Ordner bleiben geschützt. `backup_retention_enabled: false` schaltet das Löschen ab.
+
+`SCRIPT_JOBS_CALLBACK=0` gilt jetzt auch für den Backup-Wrapper: Es wird nichts zentral erfasst und genau eine direkte Abschlussmeldung gesendet.
+
+Vor dem ersten Backup nach einem Update von 0.5.8 oder älter die Vorschau starten, einen Snapshot des Speichers anlegen und die Wiederherstellung aus einer getrennten Kopie testen.
+
 ## 0.5.9 – 2026-12-16
 
 Backup retention preserves intact archives if a newer archive is empty or damaged. Recovery-share files are excluded from backup archives.

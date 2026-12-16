@@ -186,8 +186,8 @@
     "playbooks/backup/backup_openwrt.yml": "507cf199da73bf636cfa29e3dbc5318ff47902cb4e8f529cbce38db685690ac2",
     "playbooks/backup/backup_proxmox_root.yml": "4ca6309ca02383851b97e5940342dfc1706b44e0f2e0961f38db8a4ff11ffae1",
     "playbooks/backup/backup_scripte.yaml": "3439adae9a5576cc8f5ae639a999c332e6de6ef29ccce1a44b0c47c0cdd41862",
-    "playbooks/backup/run_ansible_backup.sh": "01da99b8f307c268d434a9bce83d55da14fbf3d436065462bf32ae31e72962c4",
-    "playbooks/backup/tasks/commit.yml": "2914bb065a6f94ba8fda1b651ba0efb1f0854d4da4a96ba8ee05b5b8501c6416",
+    "playbooks/backup/run_ansible_backup.sh": "31c28a00227f17846472f0df41021a7ff571b3432f1831841a7d2b0360e7c2b9",
+    "playbooks/backup/tasks/commit.yml": "055f5f73f8940fa0615474ffaf808a33e196cdae17045538c27f1fbcf6788304",
     "playbooks/backup/tasks/linux.yml": "62d7bf2012674d9eb76a84ac2182c3e7f82191a14a76ab4bcbbae58d98a231e6",
     "playbooks/backup/tasks/load_defaults.yml": "66280ba03aa58d88d107fbb803ce5936a851663bf090a3333591f430b0e1c83b",
     "playbooks/backup/tasks/preflight.yml": "8da8a6bdb6381f1b6a2d46e1f10287801b6abbf760db152f6bc2bffcf92c6f82",
@@ -295,7 +295,7 @@
     "roles/security_ssh/defaults/main.yml": "7b3b94fb25d2ccad3fb74ae67ee08ad6b194cdcc26160595b7d6ced2eed76882",
     "roles/security_ssh/handlers/main.yml": "aa04b5a2f98497e4a147a4864023e23681fbbe9ea086d3618b4e7d5f081d6f6f",
     "roles/security_ssh/tasks/main.yml": "0c61a65ce628270cb1f63fceec78c48a8c9867c7b9c5816532a036ab714ab8ac",
-    "roles/security_ssh/templates/00-managed-hardening.conf.j2": "417766e871fd856d45ac7fcd9dd6390ade2037112a2fa6afa3e950d37736d22d",
+    "roles/security_ssh/templates/00-managed-hardening.conf.j2": "4e9449c3f50118d469846c6f77d746c5959e7b2c7593d15859048f44fe9e6f1b",
     "roles/security_tools/tasks/main.yml": "a2fae472c5679d34d994d935463f13ab67668fa573251cd26e9b6797f5eaafda",
     "roles/timezone_chrony/handlers/main.yml": "ca522a5d77a9a101ebb806144b7a9ad768ad34a4b9671f0d2068c614197d5ee1",
     "roles/timezone_chrony/tasks/main.yml": "dbd1c42b998f076d5f4a7bf7560943a609c5049d5b92a5ca88abfd027379a377",
@@ -322,22 +322,27 @@
     "tools/controller_addons.py": "0b160c744b1151855d99dd186e8a1de8896913c14ba70f32da106f61ea75f7e5",
     "tools/controller_transaction.py": "a1fdfbff7bc47beb334202c3342ce14226fbb277e08e30f41acaff971c1b64b8",
     "tools/github_https.py": "d94b51309f1c85e4e6fc6f1b2b28da77b5672ad8e50e084601458ea52ad9a085",
-    "tools/install_controller.py": "56b31c8b2fa57e530dd3fbd8c60b4b591b7fa7c9bd28ec1df59040945a7c34b4",
+    "tools/install_controller.py": "02cf9666d03edf08893f9abdeaaa14bce5d08d8d00ab3079debb95ab44e8b142",
     "tools/local_callbacks/extension_receipt.py": "6364bc204b6cbb8da03ace9fc65838f39c748c83b41ce4ecc72754d1017ae15c",
     "tools/local_extension.py": "c3805742c1e33243937942412826894c86b5fb6cf68b26a93a85cf41fa36480f",
     "tools/migrate_local_extensions.py": "9ccc68c09fc510a38db990499c64b0ba452b8e619b6279614748984e469b3bec",
     "tools/pipe_install.py": "69ab3bc94f412781cada8d7bb44d60dcb6d3cb5a1d3bd0ad89fa6bfb4e41beea",
     "tools/set-controller-language.py": "bb5e0f34ccbef1d2d4270cb069fd6c0b34ac599b37830651b0f6d371ff024cb2",
     "update_check/rollout.py": "4d40bf2870e7ace83f359270578774ae447ee48a1f72dd9dde176bc56346beba",
-    "update_check/staging_manifest.py": "3ea1a49bee89770d96ce84635b340dd394e05353d0f18acee000773d1e0a5cb8",
+    "update_check/staging_manifest.py": "0f9b3fa5b9c469ce1790ec51a1988d682cca427b713bcb993cee72168b564f89",
     "bin/control.d/notify-test.json": "5d2a13fa53bc230fc180e12d996f134dfdf0e29bc028d2ca6aed30a4a344a67f",
     "bin/control.d/notify-test.sh": "97acac0dfe66db135eef11efb3844d7273050d26e738ae57756dc3ed08b4f9da",
     "scripts/control_notify.py": "8abf263c260a8c7e7103fbff20ee4a140fdf0a1e05f9d1f54d704010e1dea9df",
     "roles/security_ssh/files/ssh_guard.py": "a2008b6cf82f329038103abcd506dee584df945b6307aa774ca587b567c977b3",
     "roles/security_ssh/templates/ansible-ssh-rollback.service.j2": "c6cc2322f563eab6e97595757c947c7554b94edebc62361988c4162a4a5de791",
     "roles/security_ssh/templates/ansible-ssh-rollback.timer.j2": "93fc989c9c5a5e1ef8b76666306d329fa7b0877c60bc5f8a0757fe0e0facdcbd",
-    "roles/security_ssh/vars/main.yml": "82a0dbec5ba585bfa2856929884b033ac00354765aa9cad3a06fac24eca847c6",
-    "playbooks/windows/read_hyperv_inventory.yml": "f19a2fa249e738df975cbecbc0ca8c39655f5a3c0bf884c03b774e43d486ff6e"
+    "roles/security_ssh/vars/main.yml": "da9fdcc0d7e384c4968bb679f51c365fd47aec368d607297f69b02d2377582cc",
+    "playbooks/windows/read_hyperv_inventory.yml": "f19a2fa249e738df975cbecbc0ca8c39655f5a3c0bf884c03b774e43d486ff6e",
+    "bin/control.d/backup-retention-preview.json": "eb90fe59d0b7f45d45bfef814270d8e9a76eefea2993583efad976882fc9e2e9",
+    "bin/control.d/backup-retention-preview.sh": "f833dd8aeb543ee0cef2b7bb987ca33058ccf027bdf26b01092f5bbb8c8a991b",
+    "playbooks/backup/preview_retention.yml": "6f482dcf0c35e0b7955bdf438d3c79fb77e9ef6917f475e0ceb51cd0cfff7939",
+    "playbooks/backup/tasks/preview.yml": "9cf6ee618ff062d9b7133e13016471cefa3ca9974e264247e0cc0632dae726f6",
+    "scripts/hyperv_inventory.py": "89de0c8c2a028ad58d565b86f4c53671e6cba5638a487b93c35786871c938f80"
   },
   "scope": "Basis und lokale Controller-Installation",
   "version_files": [
@@ -866,6 +871,15 @@
     ],
     "roles/openwrt_operations/tasks/wan.yml": [
       "openwrt"
+    ],
+    "bin/control.d/backup-retention-preview.json": [
+      "backup"
+    ],
+    "bin/control.d/backup-retention-preview.sh": [
+      "backup"
+    ],
+    "playbooks/backup/preview_retention.yml": [
+      "backup"
     ]
   }
 }

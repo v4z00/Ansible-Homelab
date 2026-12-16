@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "commands": [
+    {
+      "name": "backup-retention-preview",
+      "description": "Aufbewahrung der Backups nur anzeigen",
+      "handler": "bin/control.d/backup-retention-preview.sh",
+      "feature": "backup",
+      "requires": [
+        "lib/control/helpers.sh",
+        "playbooks/backup/preview_retention.yml"
+      ],
+      "aliases": [
+        {
+          "name": "backup-retention-preview",
+          "args": []
+        }
+      ],
+      "feature_default": false
+    }
+  ]
+}
