@@ -1,0 +1,6 @@
+---
+- name: Backup-Ziel prüfen
+  ansible.builtin.include_tasks: preflight.yml
+
+- name: Vorhandene Stände bewerten
+  ansible.builtin.include_tasks: commit.yml

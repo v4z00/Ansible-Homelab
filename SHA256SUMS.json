@@ -3,7 +3,7 @@
   "profile": "Homelab",
   "files": {
     "VERSION.txt": {
-      "sha256": "dcdecbc7866cc9413935ee7a76b92beba1e4494f63aa0df5d8b5afe979d16260",
+      "sha256": "e892e5a6bf8447fc190e9de0f3d137179a620124f84e057cc0ca5ae95cb724a6",
       "mode": "0644"
     },
     "bin/control.d/.versions/homelab.json": {
@@ -32,6 +32,14 @@
     },
     "bin/control.d/backup-playbook.sh": {
       "sha256": "3501259b8f7411c316dd2520425a61e3ffdf32f0736f4793a9b8e43ccb5dbe09",
+      "mode": "0755"
+    },
+    "bin/control.d/backup-retention-preview.json": {
+      "sha256": "eb90fe59d0b7f45d45bfef814270d8e9a76eefea2993583efad976882fc9e2e9",
+      "mode": "0644"
+    },
+    "bin/control.d/backup-retention-preview.sh": {
+      "sha256": "f833dd8aeb543ee0cef2b7bb987ca33058ccf027bdf26b01092f5bbb8c8a991b",
       "mode": "0755"
     },
     "bin/control.d/backup.json": {
@@ -182,8 +190,12 @@
       "sha256": "880c1ec0fb672484b92f526a0b138bacd89ae6c489cc2b61b3cb0159847a8ee8",
       "mode": "0644"
     },
+    "descriptions/commands/backup-retention-preview.md": {
+      "sha256": "5d00c4bed1de6ac20a263a71fdbc3e110206c8513b277f39d782b85279a2a993",
+      "mode": "0644"
+    },
     "descriptions/commands/backup.md": {
-      "sha256": "2d452940f88e845d10c35922d26c9edab3fb0faec8db89be0fb4e6d3eb500a26",
+      "sha256": "6ecd4d17fae9649f78db54ead51e320855059c387c4e987c63d6ea54b853d286",
       "mode": "0644"
     },
     "descriptions/commands/controller-backup.md": {
@@ -302,6 +314,10 @@
       "sha256": "808fc2855ec4e1e5b58be3ea480b69124f7fad996fd5596c09d0c530d9d2649e",
       "mode": "0644"
     },
+    "descriptions/playbooks/playbooks__backup__preview_retention.md": {
+      "sha256": "1059ddc4e3add2304fb5d64234cc7e56b1b9582bbe61b61ae2d19a68bf25089f",
+      "mode": "0644"
+    },
     "descriptions/playbooks/playbooks__maintenance__cleanup_backups_and_logs.md": {
       "sha256": "c5b718752e52224dc4a058c19be30bcd43e6007a4ad79f4e3d3e6a578bce639c",
       "mode": "0644"
@@ -367,7 +383,7 @@
       "mode": "0644"
     },
     "descriptions/releases/homelab.md": {
-      "sha256": "33e5cc203ea274760c6ebea48b3d8d259749fc3476c68ed7aa0883805b20fce5",
+      "sha256": "9a9b2179250b19fbb73070a4f5746f82dcc762cd7834009a5a3b124055ff68da",
       "mode": "0644"
     },
     "descriptions/roles/roles__openwrt_mac_vlans.md": {
@@ -438,12 +454,16 @@
       "sha256": "893db2f290e04b756cb98a5ccb08f018cac84c671a91defd3a0dac2395f57735",
       "mode": "0644"
     },
+    "playbooks/backup/preview_retention.yml": {
+      "sha256": "6f482dcf0c35e0b7955bdf438d3c79fb77e9ef6917f475e0ceb51cd0cfff7939",
+      "mode": "0644"
+    },
     "playbooks/backup/run_ansible_backup.sh": {
       "sha256": "31c28a00227f17846472f0df41021a7ff571b3432f1831841a7d2b0360e7c2b9",
       "mode": "0755"
     },
     "playbooks/backup/tasks/commit.yml": {
-      "sha256": "2914bb065a6f94ba8fda1b651ba0efb1f0854d4da4a96ba8ee05b5b8501c6416",
+      "sha256": "055f5f73f8940fa0615474ffaf808a33e196cdae17045538c27f1fbcf6788304",
       "mode": "0644"
     },
     "playbooks/backup/tasks/linux.yml": {
@@ -456,6 +476,10 @@
     },
     "playbooks/backup/tasks/preflight.yml": {
       "sha256": "8da8a6bdb6381f1b6a2d46e1f10287801b6abbf760db152f6bc2bffcf92c6f82",
+      "mode": "0644"
+    },
+    "playbooks/backup/tasks/preview.yml": {
+      "sha256": "9cf6ee618ff062d9b7133e13016471cefa3ca9974e264247e0cc0632dae726f6",
       "mode": "0644"
     },
     "playbooks/maintenance/cleanup_backups_and_logs.yml": {
@@ -591,7 +615,7 @@
       "mode": "0644"
     },
     "tools/job_tests/test_backup_archive.py": {
-      "sha256": "2ce074525a69aca7ad392a2468a05c96dfe902b6dea981642aa68d3b7f324a20",
+      "sha256": "30e8c5691dd31fc31659bd1d314d0bf1fb4ce56aeaa8f5ec82bb76bb10a48d60",
       "mode": "0644"
     },
     "tools/job_tests/test_backup_summary.py": {
@@ -607,11 +631,11 @@
       "mode": "0644"
     },
     "update_check/integrity.json": {
-      "sha256": "750ebb803c503b1eca3cca44445398287fc1177fd75dc977c75863140db7c6f5",
+      "sha256": "ff83db920ecce7554fc728b88b273686135e7cb797b7c15e29f3419696b6c98b",
       "mode": "0644"
     },
     "update_check/manifests/controller_basis.json": {
-      "sha256": "09936f1e6197653b67a05ae48c5df5049dc58b1110e4d2533e8902e2cdc3636d",
+      "sha256": "f56274ff75d352975634616392b8c89c4151110fd566e14f6fe5aa56c61095ce",
       "mode": "0644"
     },
     "update_check/manifests/tls_tasks.json": {

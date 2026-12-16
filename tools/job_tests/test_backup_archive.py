@@ -1,6 +1,8 @@
 """Exercise archive, publication, retention and restore with synthetic files only."""
 
-from datetime import UTC, datetime, timedelta
+from contextlib import redirect_stdout
+from datetime import UTC, datetime, timedelta, timezone
+import fcntl
 import hashlib
 import io
 import json
@@ -278,7 +280,7 @@ class Publication(Fixture):
         self.assertEqual(result.returncode, 0, result.stderr)
         report = json.loads(result.stdout)
         self.assertEqual(report['removed'], [expired.name])
-        self.assertEqual(set(report['protected']), {tampered.name, broken.name})
+        self.assertEqual(set(report['protected']), {foreign.name, tampered.name, broken.name, extra.name})
         self.assertEqual(set(self.target.iterdir()), {Path(report['backup']), recent, foreign, tampered, broken, extra})
 
     def test_retention_keeps_newest_of_each_month(self):
@@ -302,7 +304,7 @@ class Publication(Fixture):
         result = self.publish(policy={'days': 1, 'weeks': 0, 'months': 12})
         self.assertEqual(result.returncode, 0, result.stderr)
         report = json.loads(result.stdout)
-        self.assertEqual((report['removed'], report['protected']), ([], [empty.name]))
+        self.assertEqual((report['removed'], list(report['protected'])), ([], [empty.name]))
         self.assertTrue(usable.is_dir())
 
     def test_changed_archive_does_not_displace_an_intact_one(self):
@@ -315,7 +317,7 @@ class Publication(Fixture):
         result = self.publish(policy={'days': 1, 'weeks': 0, 'months': 12})
         self.assertEqual(result.returncode, 0, result.stderr)
         report = json.loads(result.stdout)
-        self.assertEqual((report['removed'], report['protected']), ([], [changed.name]))
+        self.assertEqual((report['removed'], list(report['protected'])), ([], [changed.name]))
         self.assertTrue(intact.is_dir())
 
     def test_invalid_manifests_are_left_alone(self):
@@ -345,6 +347,293 @@ class Publication(Fixture):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('keine Retention', result.stderr)
         self.assertTrue((expired / 'backup.tar.gz').is_file())
+
+
+class Retention(Fixture):
+    """Run the embedded script in-process with a fixed clock and injected storage faults."""
+
+    NOW = datetime(2026, 12, 16, 12, 0, tzinfo=UTC)  # Wednesday
+    POLICY = {'days': 7, 'weeks': 3, 'months': 3}
+
+    def setUp(self):
+        super().setUp()
+        self.code = {'__name__': 'commit'}
+        exec(compile(script('tasks/commit.yml'), 'commit.yml', 'exec'), self.code)
+        environment = patch.dict(os.environ, {'ANSIBLE_BACKUP_RECEIPT': str(self.root / 'receipt')})
+        environment.start()
+        self.addCleanup(environment.stop)
+        temporary = patch.object(tempfile, 'gettempdir', return_value=str(self.locks))
+        temporary.start()
+        self.addCleanup(temporary.stop)
+        tar(self.archive, {'file': b'new'})
+
+    def destination(self, kind='scripts'):
+        if kind == 'openwrt':
+            return self.storage / 'Confbackups/openwrt/autobackup/fixture'
+        return self.storage / 'Confbackups/autobackup/fixture' / kind
+
+    def generation(self, created, kind='scripts', stamp=None, **changes):
+        identifier = (
+            f'controller-auto-{stamp or created.astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")}-{os.urandom(6).hex()}'
+        )
+        folder = self.destination(kind) / identifier
+        folder.mkdir(parents=True)
+        tar(folder / 'backup.tar.gz', {'old': b'old'})
+        if kind == 'openwrt':
+            (folder / 'packages.txt').write_text('base-files')
+        record = {
+            'owner': 'controller-autobackup-v1',
+            'host': 'fixture',
+            'kind': kind,
+            'id': identifier,
+            'created_at': created.isoformat(),
+            'files': {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in folder.iterdir()},
+            **changes,
+        }
+        (folder / 'manifest.json').write_text(json.dumps(record))
+        return folder
+
+    def run_script(self, kind='scripts', **config):
+        output = io.StringIO()
+        error = None
+        config = {
+            'root': str(self.storage),
+            'host': 'fixture',
+            'kind': kind,
+            'stage': str(self.stage),
+            'retention': self.POLICY,
+            **config,
+        }
+        mask = os.umask(0o077)
+        try:
+            with redirect_stdout(output):
+                self.code['run'](config, self.NOW)
+        except (RuntimeError, SystemExit) as failure:
+            error = failure
+        finally:
+            os.umask(mask)
+        return (json.loads(output.getvalue()) if output.getvalue() else None), error
+
+    def preview(self, kind='scripts', **config):
+        report, error = self.run_script(kind, preview=True, stage='', **config)
+        self.assertIsNone(error)
+        return report
+
+    def snapshot(self):
+        return {
+            str(path.relative_to(self.root)): (
+                path.lstat().st_mode,
+                path.lstat().st_mtime_ns,
+                path.read_bytes() if path.is_file() else None,
+            )
+            for path in self.root.rglob('*')
+        }
+
+    def test_preview_is_repeatable_and_read_only_and_run_removes_its_only_candidate(self):
+        day = self.generation(self.NOW - timedelta(days=2))
+        week = self.generation(datetime(2026, 12, 4, 8, tzinfo=UTC))
+        candidate = self.generation(datetime(2026, 12, 3, 8, tzinfo=UTC))
+        month = self.generation(datetime(2026, 10, 30, 8, tzinfo=UTC))
+        before = self.snapshot()
+        first = self.preview()
+        self.assertEqual(first, self.preview())
+        self.assertEqual(self.snapshot(), before)
+        decisions = {name: entry['decision'] for name, entry in first['entries'].items()}
+        self.assertEqual(
+            decisions,
+            {day.name: 'behalten', week.name: 'behalten', candidate.name: 'loeschkandidat', month.name: 'behalten'},
+        )
+        self.assertIn('Neuester', first['entries'][day.name]['reason'])
+        self.assertIn('Wochenstand', first['entries'][week.name]['reason'])
+        self.assertIn('Monatsstand', first['entries'][month.name]['reason'])
+        checksum = hashlib.sha256((candidate / 'backup.tar.gz').read_bytes()).hexdigest()
+        self.assertEqual(first['entries'][candidate.name]['files'], {'backup.tar.gz': checksum})
+
+        report, error = self.run_script()
+        self.assertIsNone(error)
+        self.assertEqual((report['removed'], report['protected'], report['failed']), ([candidate.name], {}, {}))
+        self.assertEqual(set(self.destination().iterdir()), {Path(report['backup']), day, week, month})
+        self.assertEqual((self.root / 'receipt').read_text(), 'published\n')
+
+    def test_newest_expired_generation_stays_until_a_new_one_is_published(self):
+        older = self.generation(self.NOW - timedelta(days=500))
+        newest = self.generation(self.NOW - timedelta(days=400))
+        entries = self.preview()['entries']
+        self.assertEqual(entries[newest.name]['decision'], 'behalten')
+        self.assertEqual(entries[older.name]['decision'], 'loeschkandidat')
+
+    def test_created_at_is_compared_in_utc(self):
+        local = timezone(timedelta(hours=2))
+        created = datetime(2026, 5, 1, 1, 30, tzinfo=local)
+        accepted = self.generation(created)
+        self.assertIn('20260430T233000Z', accepted.name)
+        rejected = self.generation(created, stamp='20260501T013000Z')
+        entries = self.preview()['entries']
+        self.assertEqual(entries[accepted.name]['created_at'], '2026-04-30T23:30:00+00:00')
+        self.assertEqual(entries[rejected.name]['reason'], 'Zeitstempel passt nicht zum Namen')
+
+    def test_foreign_and_suspicious_entries_stay_untouched(self):
+        old = self.NOW - timedelta(days=400)
+        protected = {
+            'future': self.generation(self.NOW + timedelta(days=1)),
+            'wrong date': self.generation(old, stamp='20200101T000000Z'),
+            'naive date': self.generation(old, created_at=old.replace(tzinfo=None).isoformat()),
+            'owner': self.generation(old, owner='someone'),
+            'host': self.generation(old, host='other'),
+            'kind': self.generation(old, kind='scripts', id='controller-auto-other'),
+            'extra': self.generation(old),
+            'linked file': self.generation(old),
+            'changed': self.generation(old),
+            'no manifest': self.generation(old),
+            'legacy': self.destination() / '2025-01-01',
+            'partial': self.destination() / '.partial-controller-auto-20250101T000000Z-0123456789ab',
+            'linked folder': self.destination() / 'controller-auto-20250101T000000Z-0123456789ab',
+            'plain file': self.destination() / 'notes.txt',
+        }
+        (protected['extra'] / 'note').touch()
+        archive = protected['linked file'] / 'backup.tar.gz'
+        archive.rename(self.root / 'outside.tar.gz')
+        archive.symlink_to(self.root / 'outside.tar.gz')
+        tar(protected['changed'] / 'backup.tar.gz', {'old': b'changed'})
+        (protected['no manifest'] / 'manifest.json').unlink()
+        protected['legacy'].mkdir()
+        protected['partial'].mkdir()
+        protected['linked folder'].symlink_to(self.source)
+        protected['plain file'].touch()
+        names = {path.name for path in protected.values()}
+        before = self.snapshot()
+        entries = self.preview()['entries']
+        self.assertEqual({name for name, entry in entries.items() if entry['decision'] == 'geschuetzt'}, names)
+        self.assertEqual(self.snapshot(), before)
+        report, error = self.run_script()
+        self.assertIsNone(error)
+        self.assertEqual((report['removed'], set(report['protected'])), ([], names))
+        after = self.snapshot()
+        for name in (key for key in before if '/fixture/scripts/' in key or key == 'outside.tar.gz'):
+            self.assertEqual(after[name], before[name], name)
+
+    def test_openwrt_requires_exactly_both_files(self):
+        old = self.NOW - timedelta(days=400)
+        complete = self.generation(old, 'openwrt')
+        missing = self.generation(old, 'openwrt')
+        (missing / 'packages.txt').unlink()
+        undeclared = self.generation(old, 'openwrt')
+        manifest = json.loads((undeclared / 'manifest.json').read_text())
+        del manifest['files']['packages.txt']
+        (undeclared / 'manifest.json').write_text(json.dumps(manifest))
+        changed = self.generation(old, 'openwrt')
+        (changed / 'packages.txt').write_text('changed')
+        (self.stage / 'packages.txt').write_text('base-files')
+        report, error = self.run_script('openwrt')
+        self.assertIsNone(error)
+        self.assertEqual(report['removed'], [complete.name])
+        self.assertEqual(set(report['protected']), {missing.name, undeclared.name, changed.name})
+
+    def test_preview_requires_mount_marker_and_creates_nothing(self):
+        before = self.snapshot()
+        self.assertEqual((self.preview()['exists'], self.preview()['entries']), (False, {}))
+        self.assertEqual(self.snapshot(), before)
+        (self.storage / '.mount_ok').unlink()
+        report, error = self.run_script(preview=True)
+        self.assertIsNone(report)
+        self.assertIn('Mount-Markierung', str(error))
+
+    def test_preview_refuses_a_target_in_use(self):
+        self.run_script()
+        (lockfile,) = self.locks.rglob('*.lock')
+        with lockfile.open() as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            _, error = self.run_script(preview=True)
+        self.assertIn('laeuft gerade', str(error))
+
+    def test_disabled_rotation_still_publishes(self):
+        expired = self.generation(self.NOW - timedelta(days=400))
+        report, error = self.run_script(rotate=False)
+        self.assertIsNone(error)
+        self.assertEqual((report['rotation'], report['removed']), (False, []))
+        self.assertTrue(Path(report['backup']).is_dir())
+        self.assertTrue((expired / 'manifest.json').is_file())
+
+    def test_blocked_publication_removes_nothing(self):
+        expired = self.generation(self.NOW - timedelta(days=400))
+        with (
+            patch.object(Path, 'rename', side_effect=PermissionError(13, 'busy')),
+            patch.object(self.code['time'], 'sleep'),
+        ):
+            report, error = self.run_script()
+        self.assertIsNone(report)
+        self.assertIn('Keine Retention', str(error))
+        self.assertTrue((expired / 'backup.tar.gz').is_file())
+        self.assertFalse((self.root / 'receipt').exists())
+
+    def after_plan(self, action):
+        original = self.code['plan']
+
+        def changed(*args):
+            result = original(*args)
+            action()
+            return result
+
+        self.code['plan'] = changed
+
+    def test_candidate_changed_after_planning_is_protected(self):
+        swapped = self.generation(self.NOW - timedelta(days=400))
+        expired = self.generation(self.NOW - timedelta(days=401))
+        self.after_plan(lambda: tar(swapped / 'backup.tar.gz', {'old': b'swapped'}))
+        report, error = self.run_script()
+        self.assertIsNone(error)
+        self.assertEqual((report['removed'], list(report['protected'])), ([expired.name], [swapped.name]))
+        self.assertTrue((swapped / 'backup.tar.gz').is_file())
+
+    def test_file_swapped_after_the_final_check_is_protected(self):
+        swapped = self.generation(self.NOW - timedelta(days=400))
+        original = self.code['verify']
+        calls = []
+
+        def verify(folder, record):
+            original(folder, record)
+            if folder == swapped:
+                calls.append(folder)
+                if len(calls) == 2:
+                    tar(swapped / 'backup.tar.gz', {'other': b'swapped content'})
+
+        self.code['verify'] = verify
+        report, error = self.run_script()
+        self.assertIsNone(error)
+        self.assertEqual((report['removed'], list(report['protected'])), ([], [swapped.name]))
+        self.assertTrue((swapped / 'backup.tar.gz').is_file())
+
+    def test_mount_loss_stops_the_cleanup(self):
+        folders = [self.generation(self.NOW - timedelta(days=400 + day)) for day in range(2)]
+        self.after_plan((self.storage / '.mount_ok').unlink)
+        report, error = self.run_script()
+        self.assertIsInstance(error, SystemExit)
+        self.assertEqual((report['removed'], len(report['failed'])), ([], 1))
+        self.assertTrue(all((folder / 'backup.tar.gz').is_file() for folder in folders))
+
+    def test_partial_deletion_is_reported_and_protected_afterwards(self):
+        folders = [self.generation(self.NOW - timedelta(days=400 + day)) for day in range(2)]
+        original = Path.unlink
+
+        def unlink(path, *args, **kwargs):
+            if path.name == 'manifest.json':
+                raise PermissionError(13, 'denied')
+            return original(path, *args, **kwargs)
+
+        with patch.object(Path, 'unlink', unlink):
+            report, error = self.run_script()
+        self.assertIsInstance(error, SystemExit)
+        self.assertIn('unvollstaendig', str(error))
+        ((name, reason),) = report['failed'].items()
+        self.assertIn('Bereits entfernt: backup.tar.gz', reason)
+        self.assertTrue(Path(report['backup']).is_dir())
+        (other,) = [folder for folder in folders if folder.name != name]
+        self.assertTrue((other / 'backup.tar.gz').is_file())
+        # The next run keeps the remains and continues with the untouched candidate.
+        report, error = self.run_script()
+        self.assertIsNone(error)
+        self.assertEqual((report['removed'], list(report['protected'])), ([other.name], [name]))
+        self.assertTrue((self.destination() / name / 'manifest.json').is_file())
 
 
 class Restore(Fixture):
@@ -426,7 +715,7 @@ class ControllerPlaybook(Fixture):
         self.become.write_text('#!/bin/sh\nwhile [ "$#" -gt 0 ] && [ "$1" != /bin/sh ]; do shift; done\nexec "$@"\n')
         self.become.chmod(0o700)
 
-    def play(self, **extra):
+    def play(self, playbook='backup_controller_configs.yml', **extra):
         variables = {
             'backup_root': str(self.storage),
             'ansible_become_exe': str(self.become),
@@ -444,7 +733,7 @@ class ControllerPlaybook(Fixture):
                 'localhost,',
                 '-c',
                 'local',
-                str(self.project / 'playbooks/backup/backup_controller_configs.yml'),
+                str(self.project / 'playbooks/backup' / playbook),
                 '-e',
                 json.dumps(variables),
             ],
@@ -474,6 +763,25 @@ class ControllerPlaybook(Fixture):
         self.assertIn(str(self.project / 'config/example.yml').lstrip('/'), names)
         self.assertFalse([name for name in names if '..' in Path(name).parts])
         self.assertEqual(list(self.locks.glob('controller-s*')), [])
+
+    def test_preview_playbook_changes_nothing_on_the_storage(self):
+        def state():
+            return {
+                path: (path.lstat().st_mtime_ns, path.read_bytes() if path.is_file() else None)
+                for path in [self.storage, *self.storage.rglob('*')]
+            }
+
+        result = self.play('preview_retention.yml', backup_preview_kind='scripts')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(set(state()), {self.storage, self.storage / '.mount_ok'})
+        self.assertEqual(self.play().returncode, 0)
+        (backup,) = self.published()
+        before = state()
+        result = self.play('preview_retention.yml')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(backup.name, result.stdout)
+        self.assertIn('changed=0', result.stdout)
+        self.assertEqual(state(), before)
 
     def test_configured_source_stays_literal_through_ansible(self):
         source = self.root / '$HOME' / '~ data'
