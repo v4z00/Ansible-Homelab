@@ -631,11 +631,11 @@
       "mode": "0644"
     },
     "update_check/integrity.json": {
-      "sha256": "ff83db920ecce7554fc728b88b273686135e7cb797b7c15e29f3419696b6c98b",
+      "sha256": "9e03715711f7f7461c12424b0ed79da07c63457515fbdca7a6362021e515c842",
       "mode": "0644"
     },
     "update_check/manifests/controller_basis.json": {
-      "sha256": "f56274ff75d352975634616392b8c89c4151110fd566e14f6fe5aa56c61095ce",
+      "sha256": "9b4e1dfa371f06d438fc1a53b65a69dda71af96bef03b1787aecfe052c8b2528",
       "mode": "0644"
     },
     "update_check/manifests/tls_tasks.json": {
