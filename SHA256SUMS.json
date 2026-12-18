@@ -3,7 +3,7 @@
   "profile": "Homelab",
   "files": {
     "VERSION.txt": {
-      "sha256": "e892e5a6bf8447fc190e9de0f3d137179a620124f84e057cc0ca5ae95cb724a6",
+      "sha256": "2da849baedaff4885fb7e3c079a8d07587a30c30fb0358d0977e338e1860d497",
       "mode": "0644"
     },
     "bin/control.d/.versions/homelab.json": {
@@ -383,7 +383,7 @@
       "mode": "0644"
     },
     "descriptions/releases/homelab.md": {
-      "sha256": "3867dd429cada69cc42dab9a545986e1afcc58613b02d3603bdca937858608e5",
+      "sha256": "89d97d229ec6ee3aeb5c8c8324b8f272406d3201c896127433b8cfc406c82c7b",
       "mode": "0644"
     },
     "descriptions/roles/roles__openwrt_mac_vlans.md": {
@@ -631,11 +631,11 @@
       "mode": "0644"
     },
     "update_check/integrity.json": {
-      "sha256": "be5b619893c148bf1a27c8a06b1e540e035bcbe8928ccc701deebbca0faadc5a",
+      "sha256": "50f9aa4674de73545a823fd2f07ce6b7443330b2c1eba1efd7509ed8ca803d23",
       "mode": "0644"
     },
     "update_check/manifests/controller_basis.json": {
-      "sha256": "eb42625b6efb86e91a51f047ca59726ac86fbe51fa71eb7ea50a34a27e1ab4e6",
+      "sha256": "d4238d6d00d458051a78abe68c095aab8be105304805a4a299461b6ecb07ac21",
       "mode": "0644"
     },
     "update_check/manifests/tls_tasks.json": {
@@ -647,15 +647,15 @@
       "mode": "0644"
     },
     "update_check/release.json": {
-      "sha256": "f89a3e868af84963c3dad06c1cd615793814cbb8465cebf675391e05274d6343",
+      "sha256": "dcc5fb5151e97580cda556e4715241a0e517c057f698a26c4b4da981cac1c8e6",
       "mode": "0644"
     },
     "update_check/settings_catalog.json": {
-      "sha256": "33248ac0c7c247ec7404de1c9a2fd8ccdf2ac96c418a6910f8b70659aa170275",
+      "sha256": "82b1df2f481fc1c53664bd1917ef255bd7ff8035875da91e4bf03a3240906ac2",
       "mode": "0644"
     },
     "update_check/settings_contract.json": {
-      "sha256": "f4f40aecbab0a25b4050c2479b1d2b6c958d65771541099ef0cb5d8332130272",
+      "sha256": "e2afd84a086dc532719874da3a8eb2a2d7b2c99c4a345019b47d7c942f7b2c6f",
       "mode": "0644"
     }
   }

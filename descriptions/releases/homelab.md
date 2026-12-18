@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.11 – 2026-12-18
+
+Homelab's package and CI use the paired Allgm 1.1.10 source. Review and update both together; no Homelab settings change is required.
+
+Homelab-Paket und CI verwenden den zugehörigen Allgm-Quellstand 1.1.10. Beide gemeinsam prüfen und aktualisieren; keine Änderung an den Homelab-Einstellungen erforderlich.
+
 ## 0.5.10 – 2026-12-16
 
 `bin/control backup-retention-preview` shows which backups retention would keep, remove or protect, without changing the storage. Each candidate is checked again before removal. Storage errors during cleanup are reported and partly removed folders stay protected. `backup_retention_enabled: false` turns removal off.

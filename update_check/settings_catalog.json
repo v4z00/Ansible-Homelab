@@ -129,24 +129,15 @@
     },
     "features.openwrt": {
       "description": "Funktionsschalter fuer openwrt. Nur aktivieren, wenn dieses Modul eingerichtet werden soll.",
-      "source": "examples/homelab/settings.example.yml",
-      "example": false,
-      "example_only": false,
-      "default": false
+      "source": "settings_contract.json"
     },
     "features.truenas": {
       "description": "Funktionsschalter fuer truenas. Nur aktivieren, wenn dieses Modul eingerichtet werden soll.",
-      "source": "examples/homelab/settings.example.yml",
-      "example": false,
-      "example_only": false,
-      "default": false
+      "source": "settings_contract.json"
     },
     "features.zsh": {
       "description": "Funktionsschalter fuer zsh. Nur aktivieren, wenn dieses Modul eingerichtet werden soll.",
-      "source": "examples/homelab/settings.example.yml",
-      "example": false,
-      "example_only": false,
-      "default": false
+      "source": "settings_contract.json"
     },
     "site_id": {
       "description": "Konfigurationswert site_id fuer die bestehende Rolle; Bedeutung und Typ anhand des zugeordneten Beispiels pruefen.",
@@ -182,9 +173,9 @@
     "ansible_auth_mode": {
       "description": "SSH-Anmeldemodus der vorhandenen Zugangskonfiguration.",
       "source": "examples/settings/all_settings.example.yml",
-      "example": "password_all",
+      "example": "key_only",
       "example_only": false,
-      "default": "password_all",
+      "default": "key_only",
       "choices": [
         "password_all",
         "key_only",
@@ -194,9 +185,9 @@
     "auth_method_description": {
       "description": "Konfigurationswert auth_method_description fuer die bestehende Rolle; Bedeutung und Typ anhand des zugeordneten Beispiels pruefen.",
       "source": "examples/settings/all_settings.example.yml",
-      "example": "SSH-Passwort aus secrets.yml",
+      "example": "SSH-Schlüssel",
       "example_only": false,
-      "default": "SSH-Passwort aus secrets.yml"
+      "default": "SSH-Schlüssel"
     },
     "managed_access_default_user": {
       "description": "Konfigurationswert managed_access_default_user fuer die bestehende Rolle; Bedeutung und Typ anhand des zugeordneten Beispiels pruefen.",
@@ -655,7 +646,7 @@
     "docker_local_base_dir": {
       "description": "Konfigurationswert docker_local_base_dir fuer die bestehende Rolle; Bedeutung und Typ anhand des zugeordneten Beispiels pruefen.",
       "source": "examples/settings/all_settings.example.yml",
-      "example": "/root/docker-configs",
+      "example": "/srv/docker-configs",
       "example_only": true
     },
     "docker_remote_base_dir": {
@@ -828,7 +819,7 @@
     "checkmk_migration_plan": {
       "description": "Konfigurationswert checkmk_migration_plan fuer die bestehende Rolle; Bedeutung und Typ anhand des zugeordneten Beispiels pruefen.",
       "source": "examples/settings/all_settings.example.yml",
-      "example": "{{ playbook_dir }}/../../x/reports/checkmk_migration_plan.yml",
+      "example": "/srv/reports/checkmk_migration_plan.yml",
       "example_only": true
     },
     "checkmk_backup_target_host": {
@@ -926,9 +917,9 @@
     "controller_report_dir": {
       "description": "Konfigurationswert controller_report_dir fuer die bestehende Rolle; Bedeutung und Typ anhand des zugeordneten Beispiels pruefen.",
       "source": "examples/settings/all_settings.example.yml",
-      "example": "{{ playbook_dir }}/../reports",
+      "example": "{{ inventory_dir }}/../reports",
       "example_only": false,
-      "default": "{{ playbook_dir }}/../reports"
+      "default": "{{ inventory_dir }}/../reports"
     },
     "ca_dir": {
       "description": "Konfigurationswert ca_dir fuer die bestehende Rolle; Bedeutung und Typ anhand des zugeordneten Beispiels pruefen.",
@@ -1013,21 +1004,23 @@
     "tls_validate_certs_default": {
       "description": "Standortstandard fuer die getrennten TLS-Aufgaben. Telegram wird getrennt konfiguriert.",
       "source": "examples/tls/settings.example.yml",
-      "example": false,
+      "example": true,
       "example_only": false,
-      "default": false
+      "default": true
     },
     "tls_validate_certs": {
       "description": "Gezielte boolesche Ausnahmen pro TLS-Aufgabe; vorhandene Schluessel erhalten.",
       "source": "examples/tls/settings.example.yml",
       "example": {
         "telegram_notification": true,
-        "backup_telegram_notification": true
+        "backup_telegram_notification": true,
+        "ntfy_notification": true
       },
       "example_only": false,
       "default": {
         "telegram_notification": true,
-        "backup_telegram_notification": true
+        "backup_telegram_notification": true,
+        "ntfy_notification": true
       }
     },
     "tls_validate_certs.telegram_notification": {
@@ -1051,7 +1044,7 @@
       "example_only": false
     },
     "host_updates_reboot": {
-      "description": "Kein globaler Reboot-Opt-in: automatischer Neustart bleibt auf den expliziten Host-Update-Starter begrenzt.",
+      "description": "Veraltet und ohne Wirkung: Host-Updates starten nie neu. Ausstehende Neustarts werden gemeldet und nach Freigabe separat ausgefuehrt.",
       "source": "settings_contract.json",
       "default": false,
       "example_only": false
@@ -1078,17 +1071,35 @@
     },
     "notification_channels": {
       "description": "Kanäle und private Zugangsdaten für Benachrichtigungen.",
-      "source": "settings_contract.json"
+      "source": "examples/tls/settings.example.yml"
     },
     "notification_routes": {
-      "description": "Zustellkanäle nach Nachrichtenart, einschließlich der Route backup.",
+      "description": "Zustellkanäle für jede Nachrichtenart.",
       "source": "descriptions/configurations/notifications.md"
+    },
+    "notification_outage_seconds": {
+      "description": "Sekunden bis zur ersten Meldung über einen gestörten Benachrichtigungskanal.",
+      "source": "descriptions/configurations/notifications.md",
+      "default": 900
     },
     "tls_validate_certs.ntfy_notification": {
       "description": "ntfy-Zertifikate prüfen.",
       "source": "examples/tls/settings.example.yml",
       "example": true,
+      "example_only": false,
       "default": true
+    },
+    "script_jobs_mail_to": {
+      "description": "Bisheriger Mail-Empfaenger fuer Jobberichte; neue Einrichtung ueber notification_channels.",
+      "source": "settings_contract.json"
+    },
+    "script_jobs_smtp": {
+      "description": "Bisherige SMTP-Einstellungen fuer Jobberichte; neue Einrichtung ueber notification_channels.",
+      "source": "settings_contract.json"
+    },
+    "script_security_channels": {
+      "description": "Bisherige Kanalliste fuer Sicherheitsmeldungen; neue Einrichtung ueber notification_routes.",
+      "source": "settings_contract.json"
     },
     "telegram_bot_token": {
       "description": "Konfigurationswert telegram_bot_token fuer die bestehende Rolle; Bedeutung und Typ anhand des zugeordneten Beispiels pruefen.",
@@ -1101,193 +1112,193 @@
     "tls_validate_certs.checkmk_folders": {
       "description": "Zertifikatspruefung fuer: CheckMK-Ordner und Elternordner anlegen. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_manual_host": {
       "description": "Zertifikatspruefung fuer: Nicht-Linux-Host ohne Attribute anlegen oder im Zielordner sicherstellen. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_managed_host": {
       "description": "Zertifikatspruefung fuer: CheckMK-Host zentral anlegen oder verschieben. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_agent_activation": {
       "description": "Zertifikatspruefung fuer: CheckMK-Aenderungen vor Registrierung aktivieren. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_migration_folders": {
       "description": "Zertifikatspruefung fuer: Checkmk-Zielordner sicherstellen. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_migration_folders_activation": {
       "description": "Zertifikatspruefung fuer: Ordneraenderungen vor der Hostmigration aktivieren. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_migration_attributes": {
       "description": "Zertifikatspruefung fuer: Alle Checkmk-Ziele auf Ordner, IP und Alias abgleichen. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_migration_final_activation": {
       "description": "Zertifikatspruefung fuer: Checkmk-Aenderungen aktivieren. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_rename_source_read": {
       "description": "Zertifikatspruefung fuer: Quelle {{ migration.source }} mit ETag laden. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_rename_target_read": {
       "description": "Zertifikatspruefung fuer: Zielnamen {{ migration.target_checkmk_hostname }} pruefen. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_rename_submit": {
       "description": "Zertifikatspruefung fuer: Checkmk-Host per REST-API umbenennen. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_rename_target_wait": {
       "description": "Zertifikatspruefung fuer: Auf neuen Hostnamen {{ migration.target_checkmk_hostname }} warten. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_rename_source_wait": {
       "description": "Zertifikatspruefung fuer: Auf Entfernung des alten Hostnamens {{ migration.source }} warten. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_rename_activation": {
       "description": "Zertifikatspruefung fuer: Umbenennung von {{ migration.target_checkmk_hostname }} aktivieren. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_reconcile_read": {
       "description": "Zertifikatspruefung fuer: Ist-Zustand von {{ checkmk_reconcile_hostname }} pruefen. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_reconcile_create": {
       "description": "Zertifikatspruefung fuer: Fehlenden Host {{ checkmk_reconcile_hostname }} vollstaendig anlegen. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_reconcile_create_activation": {
       "description": "Zertifikatspruefung fuer: Neuanlage von {{ checkmk_reconcile_hostname }} aktivieren. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_reconcile_move": {
       "description": "Zertifikatspruefung fuer: Host {{ checkmk_reconcile_hostname }} allein in den Zielordner verschieben. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_reconcile_move_activation": {
       "description": "Zertifikatspruefung fuer: Ordnerwechsel von {{ checkmk_reconcile_hostname }} aktivieren. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_reconcile_attributes": {
       "description": "Zertifikatspruefung fuer: Attribute von {{ checkmk_reconcile_hostname }} allein abgleichen. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_reconcile_attributes_activation": {
       "description": "Zertifikatspruefung fuer: Attributaenderungen von {{ checkmk_reconcile_hostname }} aktivieren. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.wan_check": {
       "description": "Zertifikatspruefung fuer: HTTPS-Ziel abrufen. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.telegraf_repository_key": {
       "description": "Zertifikatspruefung fuer: InfluxData Repository-Schluessel herunterladen. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_agent_download": {
       "description": "Zertifikatspruefung fuer: Agentpaket herunterladen. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_plugin_download": {
       "description": "Zertifikatspruefung fuer: Agentplugins herunterladen. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_migration_plan_read": {
       "description": "Zertifikatspruefung fuer: Checkmk-Bestand fuer interaktiven Plan lesen. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.telegraf_metrics_output": {
       "description": "Zertifikatspruefung fuer: VictoriaMetrics-Ausgabe (alter expliziter Schalter bleibt Fallback). true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.telegraf_proxmox_input": {
       "description": "Zertifikatspruefung fuer: Proxmox-Eingang (bisher fest ohne Pruefung). true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.zsh_installer_download": {
       "description": "Zertifikatspruefung fuer: Oh My Zsh laden. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.zsh_theme_clone": {
       "description": "Zertifikatspruefung fuer: Powerlevel10k klonen. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.openwrt_wan_check": {
       "description": "Zertifikatspruefung fuer: OpenWrt-WAN-Pruefung. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.checkmk_update_check": {
       "description": "Zertifikatspruefung fuer: Lesender Checkmk-API-Test. true prueft, false ueberspringt nur diese Aufgabe.",
       "source": "examples/tls/settings.example.yml",
-      "default": false,
+      "default": true,
       "example_only": false
     },
     "tls_validate_certs.proxmox_update_check": {
@@ -1353,7 +1364,11 @@
       "source": "examples/settings/all_settings.example.yml",
       "example": "de",
       "example_only": false,
-      "default": "de"
+      "default": "de",
+      "choices": [
+        "de",
+        "en"
+      ]
     },
     "controller_reports_dir": {
       "description": "Report directory for Checkmk, Docker and fstab audits. Relative paths start at the controller project.",
@@ -1404,8 +1419,8 @@
       "description": "Prepared key file name in the source directory.",
       "source": "examples/settings/controller_paths.example.yml",
       "example": "wildcard_example_org_unencrypted.key",
-      "example_only": false,
-      "default": "wildcard_example_org_unencrypted.key"
+      "default": "wildcard_example_org_unencrypted.key",
+      "example_only": false
     },
     "apache_certificate_target_filename": {
       "description": "Certificate file name in the destination directory.",
@@ -1418,8 +1433,8 @@
       "description": "Private key file name in the destination directory.",
       "source": "examples/settings/controller_paths.example.yml",
       "example": "key.key",
-      "example_only": false,
-      "default": "key.key"
+      "default": "key.key",
+      "example_only": false
     },
     "apache_certificate_directory": {
       "description": "Remote Apache certificate directory.",
@@ -1463,6 +1478,13 @@
       "source": "examples/settings/controller_paths.example.yml",
       "example": "/etc/apache2/tls/service.key",
       "example_only": true
+    },
+    "ssh_rollback_timeout_seconds": {
+      "description": "Sekunden bis zum automatischen SSH-Rueckweg nach einer Haertungsaenderung; mindestens 120.",
+      "source": "examples/settings/all_settings.example.yml",
+      "example": 300,
+      "example_only": false,
+      "default": 300
     }
   },
   "example_sources": {
@@ -1473,7 +1495,6 @@
     "examples/access/credentials.example.yml": "8d8306f1b8aaad5f1805478edd993ffd18bd7f8ff6d294bbe6b9c00ad1889ad6",
     "examples/bootstrap/settings.example.yml": "068720677b7512eabcd223e1cf0b51856a86ce48a27e2791e1eeb933f7845e70",
     "examples/tls/settings.example.yml": "485af1b8f00f33a5b1ad0e84b517f56fe630e0f45a671d37db1d338102dd8894",
-    "examples/homelab/settings.example.yml": "1bf965cbf7fa7f15d14de5fb242e2ca6fb0e3b845ec0486bc0f383e23be9118f",
     "examples/settings/controller_paths.example.yml": "5221bdc30a837a0ec4af252ba47b37d791605bcac9f4023bb3039b9b1013490f"
   },
   "top_level_order": [
@@ -1494,6 +1515,7 @@
     "bootstrap_disable_password_auth_after_key",
     "tls_validate_certs_default",
     "tls_validate_certs",
+    "controller_lang",
     "motd_show_hap",
     "motd_hap",
     "system_timezone",
@@ -1509,6 +1531,7 @@
     "fail2ban_proxmox_ve_hosts",
     "fail2ban_proxmox_backup_hosts",
     "ssh_max_auth_tries",
+    "ssh_rollback_timeout_seconds",
     "ssh_max_sessions",
     "ssh_allow_tcp_forwarding",
     "ssh_permit_root_login",
@@ -1539,15 +1562,14 @@
     "influx_repository_component",
     "influx_key_url",
     "influx_key_fpr",
-    "docker_local_base_dir",
     "docker_remote_base_dir",
     "docker_compose_file_patterns",
+    "docker_deploy_pause_summary",
     "docker_compose_timeout",
     "docker_wait_retry_delay",
     "docker_wait_retries",
     "docker_critical_stacks",
     "docker_macvlan_config_networks",
-    "local_base_dir",
     "remote_base_dir",
     "compose_file_patterns",
     "compose_timeout",
@@ -1560,10 +1582,11 @@
     "checkmk_api_user",
     "checkmk_agent_download_url",
     "checkmk_agent_package_src",
+    "checkmk_artifact_sha256",
     "checkmk_plugins_src_dir",
     "checkmk_default_folder",
     "checkmk_enable_base_plugins",
-    "checkmk_migration_plan",
+    "checkmk_backup_mode",
     "checkmk_backup_target_host",
     "checkmk_container_name",
     "checkmk_backup_dir",
@@ -1583,13 +1606,13 @@
     "checkmk_download_base_url",
     "checkmk_linux_plugins",
     "portainer_check_enabled",
-    "portainer_check_host",
+    "docker_local_base_dir",
+    "local_base_dir",
+    "checkmk_migration_plan",
     "portainer_check_port",
     "portainer_check_timeout",
-    "controller_lang",
+    "portainer_check_host",
     "controller_reports_dir",
-    "docker_deploy_pause_summary",
-    "checkmk_backup_mode",
     "apache_certificate_filename",
     "apache_intermediate_filename",
     "apache_encrypted_key_filename",
