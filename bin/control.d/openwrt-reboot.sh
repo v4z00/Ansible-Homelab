@@ -17,7 +17,7 @@ for arg in "$@"; do
   args+=("$arg")
 done
 if [[ $scheduled == 1 && $has_limit == false ]]; then
-  args=(--limit openwrt_router "${args[@]}")
+  args=(--limit openwrt_router ${args[@]+"${args[@]}"})
   has_limit=true
 fi
 if [[ $preview == true ]]; then

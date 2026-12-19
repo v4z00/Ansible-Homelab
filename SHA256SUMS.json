@@ -151,7 +151,7 @@
       "mode": "0644"
     },
     "bin/control.d/openwrt-reboot.sh": {
-      "sha256": "9e4a3e16bb1f1f67488b0694b0c32d490f89482cc3bb6212905a8fa6c12f9798",
+      "sha256": "7c9767f75c10c0a28e1eeb0f31836edfd9c098e6c308cf9e520f4a11763c796a",
       "mode": "0755"
     },
     "bin/control.d/openwrt-wan.json": {
@@ -223,7 +223,7 @@
       "mode": "0644"
     },
     "descriptions/commands/openwrt-reboot.md": {
-      "sha256": "d1a037c21d19be457b399da457fb822b63cca0a7e9e3762d309137de3e40b7b1",
+      "sha256": "697f576c3e4baf41eec1f53bac7b610fa43adcb40e854488aac78d3dce91ac78",
       "mode": "0644"
     },
     "descriptions/commands/openwrt-wan.md": {

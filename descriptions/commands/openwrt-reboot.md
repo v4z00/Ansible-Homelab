@@ -42,7 +42,7 @@ a real automatic restart, secure the separate operational approval. Use
   ],
   "source_hashes": {
     "bin/control.d/openwrt-reboot.json": "1b7366caa423eaa102b23d58ba8ab80a885af8ffc493b6c44d5da5b760e7e7f3",
-    "bin/control.d/openwrt-reboot.sh": "9e4a3e16bb1f1f67488b0694b0c32d490f89482cc3bb6212905a8fa6c12f9798",
+    "bin/control.d/openwrt-reboot.sh": "7c9767f75c10c0a28e1eeb0f31836edfd9c098e6c308cf9e520f4a11763c796a",
     "playbooks/homelab/playbooks/network/openwrt/openwrt_reboot_worker.sh": "c2a222fe13ab2edb305df7e325846a99e965a0ae7d6a62111ceb68beeb295579",
     "playbooks/homelab/playbooks/network/openwrt/openwrt_reboot.yml": "5af5744507c8e8c30ae583208e60c96171b6579048bf8987b10974a30f2d36b1"
   },
