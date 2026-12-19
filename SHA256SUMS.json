@@ -23,7 +23,7 @@
       "mode": "0644"
     },
     ".github/workflows/ci.yml": {
-      "sha256": "6b5d58d60f0a6898707c4214e999885eb732b3206b31761292f162b15f3bbd87",
+      "sha256": "78268a46fac29ba707cab0f2d8ef5cfd1d5b15d43afe30e569439a95d02716f9",
       "mode": "0644"
     },
     ".gitignore": {
@@ -67,11 +67,11 @@
       "mode": "0755"
     },
     "bin/control.d/openwrt-backup.json": {
-      "sha256": "8afb83b51654536a53a4f55f42ee7dbbc27b24b54721ef7f31a1d09000f404ec",
+      "sha256": "f843bd7816e3633d3064ea8a1ebc7e652a78cb7954f693fea071e8d328faa094",
       "mode": "0644"
     },
     "bin/control.d/openwrt-backup.sh": {
-      "sha256": "93cffeb9baaed60a3ef523706fa6dc6a222e0e73e1fac8fc06e7ce8d122585f2",
+      "sha256": "12735bece4f7c92a05665d229b9bde737ce708b92cd7c4b685ae1344d5dddc3b",
       "mode": "0755"
     },
     "bin/control.d/openwrt-channel.json": {
@@ -183,7 +183,7 @@
       "mode": "0644"
     },
     "descriptions/commands/openwrt-backup.md": {
-      "sha256": "1aaf1b0f36dc3bd821f39f9a37fbe56ee1d99b6cbc3f6b0cf74993e8083fcc24",
+      "sha256": "2cd30f82f28919da3a6ece0c2e6a8f18e5cd4f1269fbd5f9c41ec819e157b0de",
       "mode": "0644"
     },
     "descriptions/commands/openwrt-channel.md": {
@@ -303,7 +303,7 @@
       "mode": "0644"
     },
     "descriptions/releases/homelab.md": {
-      "sha256": "23231dfc061527cca7596569f2ea441a1d81a8f8b73149a70e22166b5c95aa4f",
+      "sha256": "821df7ebc0c934a6dfbd48e4395bbd94bf132314d843b03752a6b9dd841f83dd",
       "mode": "0644"
     },
     "descriptions/roles/roles__openwrt_mac_vlans.md": {
@@ -475,11 +475,11 @@
       "mode": "0644"
     },
     "tools/test_installed_addon.py": {
-      "sha256": "d0c8a03c748555e09279790d5de7731555c4ff7aef4e6c38f7a6ed8031d8230d",
+      "sha256": "de63ce5577961f50ac9c519d58ccb42e3bbe106addcf4518ca6f14001c23662d",
       "mode": "0644"
     },
     "tools/test_openwrt_backup_addon.py": {
-      "sha256": "8f426354406eb4cfe022d5b316625e0209eb1b68e2e630193273bba880e869ac",
+      "sha256": "619ef63e90d89199643ddad856129f33d08ea60a25a7a42e8ce988c224e7cf38",
       "mode": "0644"
     },
     "tools/zsh_tests/test_zsh_tls_environment.py": {

@@ -66,6 +66,8 @@ FAKE_CHECKER = """import sys
 args = sys.argv[1:]
 if args[:1] == ['--mount-fd']:
     args = args[2:]
+if '--read-only' in args:
+    args.remove('--read-only')
 sys.exit(0 if args == ['--source=fixture:/data', '--fstype=fixturefs', '--', {storage!r}] else 1)
 """
 
@@ -108,6 +110,9 @@ class OpenWrtAddonBackup(unittest.TestCase):
         shutil.copytree(ALLGM / 'roles/operation_results', project / 'roles/operation_results')
         (project / 'scripts').mkdir(parents=True)
         shutil.copy2(ALLGM / 'scripts/trusted_source.py', project / 'scripts/trusted_source.py')
+        library = Path('artifacts/script-library/lib/python/backup_target.py')
+        (project / library.parent).mkdir(parents=True)
+        shutil.copy2(ALLGM / library, project / library)
         addon = project / MOUNT_PREFIX / 'playbooks/backup'
         (addon / 'tasks').mkdir(parents=True)
         shutil.copy2(HOMELAB / 'playbooks/backup/backup_openwrt.yml', addon / 'backup_openwrt.yml')
@@ -185,6 +190,13 @@ class OpenWrtAddonBackup(unittest.TestCase):
 
     def bundles(self, host):
         return sorted((self.storage / 'Confbackups/openwrt/autobackup' / host).glob('controller-auto-*'))
+
+    def test_retention_preview_does_not_contact_router_or_write_backups(self):
+        result, _ = self.run_playbook({'router-ok': {}}, '-e', '{"backup_retention_preview":true}')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('"preview": true', result.stdout)
+        self.assertEqual(self.ssh_calls(), [])
+        self.assertEqual(list(self.storage.iterdir()), [])
 
     def test_independent_routers_publish_archive_and_packages_and_failures_are_reported(self):
         hosts = {

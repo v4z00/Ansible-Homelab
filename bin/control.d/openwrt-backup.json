@@ -18,6 +18,6 @@
       "playbooks/backup/tasks/commit.yml"
     ],
     "aliases": [],
-    "usage": "--limit HOST [--check]"
+    "usage": "--limit HOST [--check | --retention-preview]"
   }]
 }

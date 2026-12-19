@@ -13,6 +13,15 @@ failed router leaves no published backup; independent routers continue, and
 the final result stays failed. Use the existing Allgm operation notification
 settings for ntfy/mail.
 
+Use `bin/control openwrt-backup --limit AP --retention-preview` to review
+the current retained, protected and eligible backups without connecting to
+the router, creating backups or deleting files. On a root-owned CIFS share,
+configure the [Allgm SMB opt-in](https://github.com/v4z00/Ansible-Allgm/blob/staging/descriptions/commands/backup.md).
+Automatic retention then requires private local receipts for this controller,
+mount, router and kind; old or manual backups without a receipt are protected.
+To leave all backups untouched during an isolated live test, disable
+`backup_retention_enabled` before collecting.
+
 For a 23:00 backup window, add a separate `openwrt-backup` schedule in
 Allgm with `args: ['--limit', 'openwrt_router']` and
 `cron: {minute: '0', hour: '23', weekday: '*'}`. Enable `features.schedules`
@@ -41,7 +50,20 @@ changed key is an error.
   "ref": "openwrt-backup",
   "title": "OpenWrt-Sicherung",
   "documented": true,
-  "fields": [],
+  "fields": [
+    {
+      "id": "retention_preview",
+      "label": "Aufbewahrungsvorschau",
+      "description": "Bestehende Stände ohne Routerverbindung und Löschung prüfen.",
+      "type": "boolean",
+      "required": false,
+      "sensitive": false,
+      "binding": {
+        "kind": "flag",
+        "name": "--retention-preview"
+      }
+    }
+  ],
   "sources": [
     "bin/control.d/openwrt-backup.json",
     "bin/control.d/openwrt-backup.sh",
@@ -51,8 +73,8 @@ changed key is an error.
     "scripts/trusted_source.py"
   ],
   "source_hashes": {
-    "bin/control.d/openwrt-backup.json": "8afb83b51654536a53a4f55f42ee7dbbc27b24b54721ef7f31a1d09000f404ec",
-    "bin/control.d/openwrt-backup.sh": "93cffeb9baaed60a3ef523706fa6dc6a222e0e73e1fac8fc06e7ce8d122585f2",
+    "bin/control.d/openwrt-backup.json": "f843bd7816e3633d3064ea8a1ebc7e652a78cb7954f693fea071e8d328faa094",
+    "bin/control.d/openwrt-backup.sh": "12735bece4f7c92a05665d229b9bde737ce708b92cd7c4b685ae1344d5dddc3b",
     "playbooks/homelab/playbooks/backup/backup_openwrt.yml": "3b6b1a2eb4532c24f2e39644926d3ffc2b296c6778b768a9603092eb6f771a0a",
     "playbooks/homelab/playbooks/backup/tasks/openwrt_collect.yml": "926c90a69074fa11be7a57d6fdd6f08ab1b625beb590f3f56e71d77a37862ecf",
     "playbooks/homelab/playbooks/backup/tasks/openwrt_router.yml": "5dcac01442ab4965659d9d6bf787cb3b17df32a353dba0b3b27ad331368bd95a",
@@ -62,12 +84,22 @@ changed key is an error.
     "de": {
       "title": "OpenWrt-Sicherung",
       "description": "OpenWrt-Sicherung auf dem gemeinsamen Allgm-Ziel.",
-      "fields": {}
+      "fields": {
+        "retention_preview": {
+          "label": "Aufbewahrungsvorschau",
+          "description": "Stände prüfen, ohne den Router zu verbinden oder Daten zu löschen."
+        }
+      }
     },
     "en": {
       "title": "OpenWrt backup",
       "description": "Back up OpenWrt to the shared Allgm destination.",
-      "fields": {}
+      "fields": {
+        "retention_preview": {
+          "label": "Retention preview",
+          "description": "Check existing backups without connecting to a router or deleting data."
+        }
+      }
     }
   }
 }

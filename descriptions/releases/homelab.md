@@ -8,7 +8,9 @@ Allgm provides general backups, notifications, time planning and ZFS.
 OpenWrt restarts and Wi-Fi commands are schedulable as approval reminders
 only. See [installation](../../INSTALL.md) for the manual operator cutover.
 
-The required pair CI uses Allgm commit `8a17db5df81845813bcca5ef7f51204d79153350`.
+The required pair CI uses Allgm commit `a71534ea491275498ec5fdd7adb69dcbb452c5e1`.
+OpenWrt backup supports a router-free retention preview. The paired Allgm
+publisher verifies receipts from private local storage before SMB cleanup.
 For signed installation, an Allgm release with the updated catalog reuses
 the SSH signer verified on the designated Homelab predecessor tag in the
 same channel. No separate publisher-key file is needed.
