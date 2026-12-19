@@ -23,7 +23,7 @@
       "mode": "0644"
     },
     ".github/workflows/ci.yml": {
-      "sha256": "d0235526fbc8232fe58cd90c6fe08a22291493d5f508e0d331402918b1d3b112",
+      "sha256": "6b5d58d60f0a6898707c4214e999885eb732b3206b31761292f162b15f3bbd87",
       "mode": "0644"
     },
     ".gitignore": {
@@ -31,11 +31,11 @@
       "mode": "0644"
     },
     "INSTALL.de.md": {
-      "sha256": "e2afd54b00360e022ab5acab2f37e6c5ebe1c936f94817e47d496049ce2a6628",
+      "sha256": "f5593855d41d72799564e49acf4e31c21370a724333734c24c73a7e8df6e778b",
       "mode": "0644"
     },
     "INSTALL.md": {
-      "sha256": "a5fe752d69b63edff09e40be594edcfe445fcd0d6a35b3035d1a0c1c32d76b39",
+      "sha256": "6c51c69634cbda92872a361dd082b97301060a1310a206b3348705b70e750ab9",
       "mode": "0644"
     },
     "LICENSE": {
@@ -183,7 +183,7 @@
       "mode": "0644"
     },
     "descriptions/commands/openwrt-backup.md": {
-      "sha256": "cf29af4d52c06da752e8f828c51b501392b4e445229c9031204e8108ddd89912",
+      "sha256": "1aaf1b0f36dc3bd821f39f9a37fbe56ee1d99b6cbc3f6b0cf74993e8083fcc24",
       "mode": "0644"
     },
     "descriptions/commands/openwrt-channel.md": {
@@ -303,7 +303,7 @@
       "mode": "0644"
     },
     "descriptions/releases/homelab.md": {
-      "sha256": "48331d9ef42ed60290b96d7246867133c481bd3815d1c79a5e6deef04a4a293e",
+      "sha256": "23231dfc061527cca7596569f2ea441a1d81a8f8b73149a70e22166b5c95aa4f",
       "mode": "0644"
     },
     "descriptions/roles/roles__openwrt_mac_vlans.md": {
@@ -475,7 +475,7 @@
       "mode": "0644"
     },
     "tools/test_installed_addon.py": {
-      "sha256": "8e24e8acb3064d85841b0febdea99dc77a38d0995bb316476fbc9dded158b039",
+      "sha256": "d0c8a03c748555e09279790d5de7731555c4ff7aef4e6c38f7a6ed8031d8230d",
       "mode": "0644"
     },
     "tools/test_openwrt_backup_addon.py": {

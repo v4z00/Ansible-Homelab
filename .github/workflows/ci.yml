@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  ALLGM_REVISION: 1f77bbd01619287e403789d82ff1bc61a1799fba
+  ALLGM_REVISION: 8a17db5df81845813bcca5ef7f51204d79153350
 
 jobs:
   checks:

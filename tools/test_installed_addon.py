@@ -236,6 +236,43 @@ class InstalledAddon(unittest.TestCase):
                 result = self.control(self.pair, name, '-i', str(inventory), '--limit', 'ap', '--syntax-check')
                 self.assertIn('playbook:', result.stdout)
 
+    def test_linux_and_openwrt_backups_render_as_separate_jobs_at_2300(self):
+        cron = {'minute': '0', 'hour': '23', 'weekday': '*'}
+        schedules = [
+            {'name': 'linux-backup', 'command': 'backup', 'args': ['--limit', 'linux_backup_hosts'], 'cron': cron},
+            {
+                'name': 'openwrt-backup',
+                'command': 'openwrt-backup',
+                'args': ['--limit', 'openwrt_router'],
+                'cron': cron,
+            },
+        ]
+        database = self.work / 'backup-window.sqlite3'
+        rendered = run(
+            [
+                sys.executable,
+                str(self.pair / 'scripts/controller_schedules.py'),
+                '--root',
+                str(self.pair),
+                '--python',
+                sys.executable,
+                '--database',
+                str(database),
+            ],
+            env=self.env,
+            data=json.dumps(schedules),
+        )
+        self.assertEqual(rendered.returncode, 0, rendered.stderr)
+        result = json.loads(rendered.stdout)
+        self.assertEqual(result['failed'], [])
+        self.assertEqual(len(result['present']), 2)
+        for schedule, item in zip(schedules, result['present'], strict=True):
+            self.assertEqual(item['name'], 'controller:' + schedule['name'])
+            self.assertEqual(item['cron']['hour'], '23')
+            self.assertEqual(item['cron']['minute'], '0')
+            self.assertIn(' -- ' + ' '.join([schedule['command'], *schedule['args']]) + ' ', item['command_line'])
+        self.assertFalse(database.exists())
+
     def test_installed_handlers_use_expected_paths_status_and_common_notifications(self):
         with tempfile.TemporaryDirectory(dir=self.work) as name:
             fixture = Path(name)

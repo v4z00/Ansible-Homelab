@@ -13,6 +13,14 @@ failed router leaves no published backup; independent routers continue, and
 the final result stays failed. Use the existing Allgm operation notification
 settings for ntfy/mail.
 
+For a 23:00 backup window, add a separate `openwrt-backup` schedule in
+Allgm with `args: ['--limit', 'openwrt_router']` and
+`cron: {minute: '0', hour: '23', weekday: '*'}`. Enable `features.schedules`
+and `features.openwrt_backup` and preview using `bin/control schedules --check`.
+The Linux `backup` job has its own target selection and job name. The two
+jobs can run concurrently if set for the same minute; the Linux job does not
+start the OpenWrt collector.
+
 Allgm 1.1.12's A0 SSH interface accepts only `USER@HOST` and a remote command.
 An inventory port or absolute private-key path is supported when it matches
 the effective controller OpenSSH configuration for that destination (`Port`,
