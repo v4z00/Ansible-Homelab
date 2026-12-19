@@ -475,7 +475,7 @@
       "mode": "0644"
     },
     "tools/test_installed_addon.py": {
-      "sha256": "1c21cb4bf5b7636253ce0328b5d023bbd3fc88a19598783507e5cfa8222ef742",
+      "sha256": "325321e46ef4abf4d87a74432f82da9c1f9c9bd1aacde8fc5c155b6e8678c1b8",
       "mode": "0644"
     },
     "tools/test_openwrt_backup_addon.py": {
