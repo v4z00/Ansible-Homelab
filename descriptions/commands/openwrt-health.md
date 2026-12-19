@@ -105,9 +105,9 @@ Beschreibung und Quellhashs gemeinsam pruefen. Die Datenbank ist nur Cache.
     "lib/control/helpers.sh"
   ],
   "source_hashes": {
-    "bin/control.d/openwrt-health.json": "01a65020071b841209762bfa9b0e4f5c8adf3b72c6acd247d300bbaad45e7ca1",
-    "bin/control.d/openwrt-health.sh": "f646fb2c5877974b30a0c0710c298fae89b7188bb0300d0f2ca11bdda84c3f28",
-    "lib/control/helpers.sh": "0e85c228bff745eb7ca81fa523a35588d5e935b83a976a66844f738ee119de6b"
+    "bin/control.d/openwrt-health.json": "cbb767abe56f68d18d2a6be93c440246c43d453e4049b8f5849f538c7525be48",
+    "bin/control.d/openwrt-health.sh": "9c0590f70f92dd60f4a7f1333fb54c7b1c4cab96ecb8e1ebdd646d497dea8aa3",
+    "lib/control/helpers.sh": "0c677af37e107d991059f976f9991a1b0bfd36f9543c7932a194f13ae8964049"
   },
   "i18n": {
     "de": {

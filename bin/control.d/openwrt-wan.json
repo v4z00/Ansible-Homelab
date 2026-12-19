@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "commands": [{
+    "name": "openwrt-wan",
+    "description": "WAN-Erreichbarkeit von OpenWrt prüfen",
+    "handler": "bin/control.d/openwrt-wan.sh",
+    "feature": "openwrt",
+    "schedule_policy": "automatic",
+    "requires": ["bin/control.d/homelab-common.sh", "playbooks/homelab/playbooks/network/openwrt/check_wan.yml"],
+    "aliases": []
+  }]
+}

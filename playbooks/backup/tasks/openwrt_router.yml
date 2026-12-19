@@ -1,0 +1,50 @@
+---
+# One router: shared defaults, mount check and commit from the controller; only
+# the collection is OpenWrt-specific. A failure is recorded and other routers continue.
+- name: Load the shared backup defaults
+  ansible.builtin.include_tasks: "{{ backup_core_tasks }}/load_defaults.yml"
+  vars:
+    backup_controller_library_root: >-
+      {{ hostvars[inventory_hostname].backup_controller_library_root
+         | default(backup_project_root ~ '/artifacts/script-library') }}
+
+- name: Process one OpenWrt router
+  block:
+    - name: Verify the backup target with the shared check
+      ansible.builtin.include_tasks: "{{ backup_core_tasks }}/preflight.yml"
+
+    - name: Create the local staging folder
+      ansible.builtin.tempfile:
+        state: directory
+        prefix: controller-stage-
+      delegate_to: localhost
+      become: false
+      vars:
+        ansible_python_interpreter: "{{ ansible_playbook_python }}"
+      register: backup_local_temp
+      when: not (backup_retention_preview | default(false) | bool)
+
+    - name: Collect the OpenWrt archive and package list
+      ansible.builtin.include_tasks: openwrt_collect.yml
+      when: not (backup_retention_preview | default(false) | bool)
+
+    - name: Verify and publish the archive and package list
+      ansible.builtin.include_tasks: "{{ backup_core_tasks }}/commit.yml"
+  rescue:
+    - name: Record the failed router without command output
+      ansible.builtin.include_role:
+        name: operation_results
+        tasks_from: record
+      vars:
+        operation_result_scope: Backup openwrt
+        operation_result_reason: "{{ ansible_failed_task.name }}"
+  always:
+    - name: Remove the local staging folder
+      ansible.builtin.file:
+        path: "{{ backup_local_temp.path }}"
+        state: absent
+      delegate_to: localhost
+      become: false
+      vars:
+        ansible_python_interpreter: "{{ ansible_playbook_python }}"
+      when: backup_local_temp.path is defined

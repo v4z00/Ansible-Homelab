@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
-source "${CONTROL_PROJECT_ROOT:?}/lib/control/helpers.sh"
-run_playbook_logged openwrt-gui playbooks/network/openwrt/manage_openwrt_gui.yml -e state=off "$@"
+source "${CONTROL_PROJECT_ROOT:?}/bin/control.d/homelab-common.sh"
+export CONTROL_OPERATION_NOTIFICATION_LABEL='OpenWrt-Weboberfläche deaktivieren'
+run_base openwrt-gui-off "$HOMELAB_ROOT/playbooks/network/openwrt/manage_openwrt_gui.yml" -e state=off "$@"

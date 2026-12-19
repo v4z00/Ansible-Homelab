@@ -3,15 +3,15 @@
   ansible.builtin.assert:
     that:
     - openwrt_managed_prefix | default('ansible_vlan') is match('^[A-Za-z][A-Za-z0-9_]*$')
-    - openwrt_iot_ssid | length > 0
-    - openwrt_multimedia_network is match('^[A-Za-z0-9_]+$')
-    - openwrt_multimedia_vlan_id | int > 0
+    - openwrt_iot_ssid | default('') | length > 0
+    - openwrt_multimedia_network | default('') is match('^[A-Za-z0-9_]+$')
+    - openwrt_multimedia_vlan_id | default(0) | int > 0
     - openwrt_multimedia_vlan_id | int < 4095
     - openwrt_multimedia_clients is sequence
     - openwrt_multimedia_clients is not string
     - openwrt_multimedia_clients is not mapping
     - openwrt_multimedia_clients | map(attribute='mac') | unique | length == openwrt_multimedia_clients | length
-    fail_msg: Bitte group_vars/openwrt_router/mac_vlans.yml pruefen.
+    fail_msg: Bitte SSID, Netz, VLAN-ID und Clients in den privaten OpenWrt-Variablen prüfen.
 - name: MAC-Adressen validieren
   ansible.builtin.assert:
     that:

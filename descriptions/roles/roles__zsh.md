@@ -163,8 +163,8 @@ verwenden unabhaengig davon true als Default, ausser bei explizitem Task-Overrid
     "roles/zsh/defaults/main.yml"
   ],
   "source_hashes": {
-    "roles/zsh/defaults/main.yml": "ad8a428d3ee1786ca968cb9cf58b6b9eb1540d465527b182bd7484baaf9ccce8",
-    "roles/zsh/tasks/main.yml": "223d39f05493b9f4772c5774438b36668163b510cac43fd3fc76ce335fd3cc4a"
+    "roles/zsh/tasks/main.yml": "223d39f05493b9f4772c5774438b36668163b510cac43fd3fc76ce335fd3cc4a",
+    "roles/zsh/defaults/main.yml": "ad8a428d3ee1786ca968cb9cf58b6b9eb1540d465527b182bd7484baaf9ccce8"
   },
   "i18n": {
     "de": {

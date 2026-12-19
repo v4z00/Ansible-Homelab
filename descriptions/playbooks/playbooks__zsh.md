@@ -123,9 +123,9 @@ Beschreibung und Quellhashs gemeinsam pruefen. Die Datenbank ist nur Cache.
     "roles/zsh/defaults/main.yml"
   ],
   "source_hashes": {
-    "playbooks/zsh.yml": "9c8de8a0086afb61e8df93d67b59329632ee983cf94359f059ddf3c9c1091297",
-    "roles/zsh/defaults/main.yml": "ad8a428d3ee1786ca968cb9cf58b6b9eb1540d465527b182bd7484baaf9ccce8",
-    "roles/zsh/tasks/main.yml": "223d39f05493b9f4772c5774438b36668163b510cac43fd3fc76ce335fd3cc4a"
+    "playbooks/zsh.yml": "c37c4b29dffdee14d39393ecec7e258fba11312fac0c7d5d2e68290631087506",
+    "roles/zsh/tasks/main.yml": "223d39f05493b9f4772c5774438b36668163b510cac43fd3fc76ce335fd3cc4a",
+    "roles/zsh/defaults/main.yml": "ad8a428d3ee1786ca968cb9cf58b6b9eb1540d465527b182bd7484baaf9ccce8"
   },
   "i18n": {
     "de": {

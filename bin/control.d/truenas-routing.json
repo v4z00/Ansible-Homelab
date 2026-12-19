@@ -6,9 +6,10 @@
       "description": "TrueNAS-Routing setzen",
       "handler": "bin/control.d/truenas-routing.sh",
       "feature": "truenas",
+      "schedule_policy": "automatic",
       "requires": [
-        "lib/control/helpers.sh",
-        "playbooks/storage/truenas/configure_routing.yml"
+        "bin/control.d/homelab-common.sh",
+        "playbooks/homelab/playbooks/storage/truenas/configure_routing.yml"
       ],
       "aliases": [
         {

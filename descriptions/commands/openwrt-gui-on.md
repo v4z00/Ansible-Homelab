@@ -105,9 +105,9 @@ Beschreibung und Quellhashs gemeinsam pruefen. Die Datenbank ist nur Cache.
     "lib/control/helpers.sh"
   ],
   "source_hashes": {
-    "bin/control.d/openwrt-gui-on.json": "f7c94728d5057ad57ebe803a768ac591f0dc727186e500f530f02b0ef8f8e1c8",
-    "bin/control.d/openwrt-gui-on.sh": "a9d2581229e53885a9f1823880c64e6a5df109386f109029aac81d6040e6a0a9",
-    "lib/control/helpers.sh": "0e85c228bff745eb7ca81fa523a35588d5e935b83a976a66844f738ee119de6b"
+    "bin/control.d/openwrt-gui-on.json": "67021c7079625a432a6d02725bf06a5f850f00964d9eeae81a0bf56e1f60111a",
+    "bin/control.d/openwrt-gui-on.sh": "5671f73dade954d5a532bc469833dd79fcbbb6d496f5ae4f0342b86fea2f3fc8",
+    "lib/control/helpers.sh": "0c677af37e107d991059f976f9991a1b0bfd36f9543c7932a194f13ae8964049"
   },
   "i18n": {
     "de": {

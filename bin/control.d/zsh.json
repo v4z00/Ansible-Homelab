@@ -6,9 +6,11 @@
       "description": "Zsh Command Center ausrollen",
       "handler": "bin/control.d/zsh.sh",
       "feature": "zsh",
+      "schedule_policy": "approval",
       "requires": [
-        "lib/control/helpers.sh",
-        "playbooks/zsh.yml"
+        "bin/control.d/homelab-common.sh",
+        "playbooks/homelab/playbooks/zsh.yml",
+        "playbooks/homelab/roles/zsh/tasks/main.yml"
       ],
       "aliases": [
         {

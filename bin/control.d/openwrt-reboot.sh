@@ -1,12 +1,36 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root=${CONTROL_PROJECT_ROOT:?}
+source "${CONTROL_PROJECT_ROOT:?}/bin/control.d/homelab-common.sh"
+root=$CONTROL_PROJECT_ROOT
+playbook="$HOMELAB_ROOT/playbooks/network/openwrt/openwrt_reboot.yml"
+approved=false
+preview=false
+has_limit=false
+args=()
+for arg in "$@"; do
+  case "$arg" in
+    --confirm-approved) approved=true; continue ;;
+    --check|-C|--syntax-check|--list-hosts|--list-tasks|--list-tags) preview=true ;;
+    --limit|--limit=*|-l|-l?*) has_limit=true ;;
+  esac
+  args+=("$arg")
+done
+if [[ $preview == true ]]; then
+  run_playbook_logged openwrt-reboot "$playbook" "${args[@]}"
+  exit
+fi
+if [[ $approved != true || $has_limit != true ]]; then
+  printf '%s\n' 'Neustart braucht Einzelfreigabe für Ziel und Zeitpunkt, --limit und --confirm-approved.' >&2
+  exit 2
+fi
+prepare_playbook_targets "$playbook" false "${args[@]}"
 command -v tmux >/dev/null || { echo 'OpenWrt-Neustart benötigt tmux. Auf Debian: apt-get install tmux' >&2; exit 2; }
 session=ansible-openwrt-reboot
 mkdir -p "$root/logs"
 status=$(mktemp "$root/logs/openwrt-reboot-exit.XXXXXXXX")
-# Eindeutige Sitzung pro Controllerbenutzer, auch bei gleichzeitigem Cron- und Handstart.
-if ! id=$(tmux new-session -d -P -F '#{session_id}' -s "$session" -c "$root" /bin/bash "$root/scripts/openwrt_reboot_worker.sh" "$status" "$@"); then
+# Eindeutige Sitzung pro Controllerbenutzer.
+worker="$HOMELAB_ROOT/playbooks/network/openwrt/openwrt_reboot_worker.sh"
+if ! id=$(tmux new-session -d -P -F '#{session_id}' -s "$session" -c "$root" /bin/bash "$worker" "$root" "$status" "${args[@]}"); then
   rm -f -- "$status"
   echo "Start fehlgeschlagen. Laufende Sitzung öffnen: tmux attach -t $session" >&2
   exit 1
@@ -19,7 +43,7 @@ if [[ -t 0 && -t 1 && -z ${TMUX:-} ]]; then
     exit 0
   fi
 fi
-# Cron wartet mit seinem äußeren flock bis zum Ende. Bei SSH-Abbruch arbeitet tmux weiter.
+# Bei SSH-Abbruch arbeitet tmux weiter.
 while [[ ! -s "$status" ]] && tmux has-session -t "$id" 2>/dev/null; do sleep 1; done
 if ! read -r result < "$status"; then
   echo "Sitzung ohne Abschlussstatus beendet. Logs unter $root/logs prüfen." >&2

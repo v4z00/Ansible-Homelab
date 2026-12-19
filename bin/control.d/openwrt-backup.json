@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "commands": [{
+    "name": "openwrt-backup",
+    "description": "OpenWrt mit dem gemeinsamen Allgm-Backup sichern",
+    "handler": "bin/control.d/openwrt-backup.sh",
+    "feature": "openwrt_backup",
+    "schedule_policy": "automatic",
+    "requires": [
+      "bin/control.d/homelab-common.sh",
+      "playbooks/homelab/playbooks/backup/backup_openwrt.yml",
+      "playbooks/homelab/playbooks/backup/tasks/openwrt_router.yml",
+      "playbooks/homelab/playbooks/backup/tasks/openwrt_collect.yml",
+      "roles/operation_results/tasks/record.yml",
+      "scripts/trusted_source.py",
+      "playbooks/backup/tasks/load_defaults.yml",
+      "playbooks/backup/tasks/preflight.yml",
+      "playbooks/backup/tasks/commit.yml"
+    ],
+    "aliases": [],
+    "usage": "--limit HOST [--check]"
+  }]
+}

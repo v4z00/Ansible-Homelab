@@ -73,7 +73,7 @@ Beschreibung und Quellhashs gemeinsam pruefen. Die Datenbank ist nur Cache.
     "playbooks/network/openwrt/openwrt_reboot.yml"
   ],
   "source_hashes": {
-    "playbooks/network/openwrt/openwrt_reboot.yml": "8e434225b6b1433c2a0c591e081eb8c850fd309ce6e7e09924518c176e8d1902"
+    "playbooks/network/openwrt/openwrt_reboot.yml": "5af5744507c8e8c30ae583208e60c96171b6579048bf8987b10974a30f2d36b1"
   },
   "i18n": {
     "de": {

@@ -2,7 +2,6 @@
 - name: OpenWrt-Funktion pruefen
   ansible.builtin.assert:
     that:
-      - features.openwrt | default(false) | bool
       - openwrt_operation in ['gui', 'clients', 'channel', 'health', 'config-diff', 'package-diff', 'dns', 'wan']
       - openwrt_operation != 'gui' or (state | default('off') | string | lower) in ['on', 'off', 'true', 'false']
 - name: Ausgewählte OpenWrt-Aufgabe ausführen
@@ -12,13 +11,20 @@
     msg: '{{ openwrt_result.stdout_lines }}'
 - name: Vergleich benoetigt mindestens zwei ausgewaehlte APs
   ansible.builtin.assert:
-    that: ansible_play_hosts_all | length >= 2
+    that:
+      - ansible_play_hosts_all | length >= 2
+      - compare_a != compare_b
+      - compare_a in ansible_play_hosts
+      - compare_b in ansible_play_hosts
     fail_msg: 'Fuer einen Vergleich zwei APs oder die Gruppe openwrt_router auswaehlen.'
   when: openwrt_operation in ['config-diff', 'package-diff']
   run_once: true
+  vars:
+    compare_a: '{{ openwrt_compare_router_a | default(ansible_play_hosts_all[0]) }}'
+    compare_b: '{{ openwrt_compare_router_b | default(ansible_play_hosts_all[1]) }}'
 - name: Sicheren lokalen Reportordner anlegen
   ansible.builtin.file:
-    path: '{{ playbook_dir }}/../../../artifacts/openwrt'
+    path: '{{ lookup("ansible.builtin.env", "ANSIBLE_PROJECT_ROOT") }}/artifacts/openwrt'
     state: directory
     mode: '0700'
   delegate_to: localhost
@@ -28,7 +34,7 @@
 - name: Bereinigten Vergleichsstand lokal speichern
   ansible.builtin.copy:
     content: '{{ openwrt_result.stdout }}'
-    dest: '{{ playbook_dir }}/../../../artifacts/openwrt/{{ inventory_hostname | regex_replace("[^A-Za-z0-9_.-]", "_") }}-{{ openwrt_operation }}.txt'
+    dest: '{{ lookup("ansible.builtin.env", "ANSIBLE_PROJECT_ROOT") }}/artifacts/openwrt/{{ inventory_hostname | regex_replace("[^A-Za-z0-9_.-]", "_") }}-{{ openwrt_operation }}.txt'
     mode: '0600'
   delegate_to: localhost
   when: openwrt_operation in ['config-diff', 'package-diff']
@@ -38,8 +44,8 @@
     argv:
       - diff
       - '-u'
-      - '{{ playbook_dir }}/../../../artifacts/openwrt/{{ compare_a | regex_replace("[^A-Za-z0-9_.-]", "_") }}-{{ openwrt_operation }}.txt'
-      - '{{ playbook_dir }}/../../../artifacts/openwrt/{{ compare_b | regex_replace("[^A-Za-z0-9_.-]", "_") }}-{{ openwrt_operation }}.txt'
+      - '{{ lookup("ansible.builtin.env", "ANSIBLE_PROJECT_ROOT") }}/artifacts/openwrt/{{ compare_a | regex_replace("[^A-Za-z0-9_.-]", "_") }}-{{ openwrt_operation }}.txt'
+      - '{{ lookup("ansible.builtin.env", "ANSIBLE_PROJECT_ROOT") }}/artifacts/openwrt/{{ compare_b | regex_replace("[^A-Za-z0-9_.-]", "_") }}-{{ openwrt_operation }}.txt'
   vars:
     compare_a: '{{ openwrt_compare_router_a | default(ansible_play_hosts_all[0]) }}'
     compare_b: '{{ openwrt_compare_router_b | default(ansible_play_hosts_all[1]) }}'

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
-source "${CONTROL_PROJECT_ROOT:?}/lib/control/helpers.sh"
-run_playbook_logged truenas-routing playbooks/storage/truenas/configure_routing.yml "$@"
+source "${CONTROL_PROJECT_ROOT:?}/bin/control.d/homelab-common.sh"
+export CONTROL_OPERATION_NOTIFICATION_LABEL='TrueNAS-Namenszuordnung'
+run_base truenas-routing "$HOMELAB_ROOT/playbooks/storage/truenas/configure_routing.yml" "$@"

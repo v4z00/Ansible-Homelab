@@ -93,7 +93,7 @@ verwenden unabhaengig davon true als Default, ausser bei explizitem Task-Overrid
     "roles/openwrt_operations/tasks/main.yml"
   ],
   "source_hashes": {
-    "roles/openwrt_operations/tasks/main.yml": "26044db79c40ae2bd06273c6e8f524beeae1fa989e87db053d5a068bfb9cc904"
+    "roles/openwrt_operations/tasks/main.yml": "b7b116d9a74db888dc17134876d615d409b65b2d5411296b20f33d3a68f74c17"
   },
   "i18n": {
     "de": {

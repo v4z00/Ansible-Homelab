@@ -65,7 +65,7 @@ Beschreibung und Quellhashs gemeinsam pruefen. Die Datenbank ist nur Cache.
     "playbooks/network/openwrt/configure_mac_vlans.yml"
   ],
   "source_hashes": {
-    "playbooks/network/openwrt/configure_mac_vlans.yml": "a343f2fe42875588d7f3e48357b386484b64080704b07f2ee6100b75fc93686c"
+    "playbooks/network/openwrt/configure_mac_vlans.yml": "af4049e44ef04b75a2ebd6880ab9e1efc42534433d5333cb4b5539937dd5a6a8"
   },
   "i18n": {
     "de": {

@@ -63,7 +63,7 @@ Beschreibung und Quellhashs gemeinsam pruefen. Die Datenbank ist nur Cache.
     "playbooks/network/openwrt/manage_openwrt_gui.yml"
   ],
   "source_hashes": {
-    "playbooks/network/openwrt/manage_openwrt_gui.yml": "49e398e5076374a157b4b444f03d144d8e4cb46524b7c8695b1946531e24e150"
+    "playbooks/network/openwrt/manage_openwrt_gui.yml": "f462faf904c1fc851e87eab0c5cd0a1880b90c86ada2d409ebe339a265fd8852"
   },
   "i18n": {
     "de": {

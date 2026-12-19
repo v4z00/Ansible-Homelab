@@ -1,84 +1,55 @@
-- name: OpenWrt sichern
+---
+# Homelab add-on: OpenWrt backup through the shared Allgm backup interface.
+# Installed below mount_prefix playbooks/homelab; the shared tasks stay in the
+# controller at playbooks/backup/tasks. Routers are only reached through the
+# shared A0 SSH command (scripts/trusted_source.py), never through Ansible.
+- name: Back up OpenWrt routers
   hosts: openwrt_router
   gather_facts: false
-  remote_user: '{{ openwrt_backup_user }}'
   vars:
     backup_kind: openwrt
-  tasks:
-  - name: Backup-Ziel prüfen
-    ansible.builtin.include_tasks: tasks/preflight.yml
-  - name: Lokalen Arbeitsordner anlegen
-    ansible.builtin.tempfile:
-      state: directory
-      prefix: controller-stage-
-    delegate_to: localhost
-    become: false
-    vars:
-      ansible_python_interpreter: '{{ ansible_playbook_python }}'
-    register: backup_local_temp
-  - name: Router sichern und Sicherung übernehmen
-    block:
-    - name: Paketliste lesen
-      ansible.builtin.raw: "if command -v apk >/dev/null 2>&1; then\n  apk info\nelif command -v opkg >/dev/null\
-        \ 2>&1; then\n  opkg list-installed\nelse\n  echo 'Kein unterstuetzter Paketmanager vorhanden' >&2\n  exit\
-        \ 1\nfi\n"
-      register: backup_packages
-      changed_when: false
-      failed_when: backup_packages.rc != 0 or backup_packages.stdout | trim | length == 0
-    - name: Konfiguration direkt per SSH übertragen
-      ansible.builtin.command:
-        expand_argument_vars: false
-        argv:
-        - '{{ backup_controller_python }}'
-        - '-'
-        - '{{ {''host'': hostvars[inventory_hostname].ansible_host | default(inventory_hostname), ''user'': hostvars[inventory_hostname].ansible_user
-          | default(openwrt_backup_user), ''port'': hostvars[inventory_hostname].ansible_port | default(22), ''key'':
-          hostvars[inventory_hostname].ansible_ssh_private_key_file | default(''''), ''common_args'': hostvars[inventory_hostname].ansible_ssh_common_args
-          | default(''''), ''extra_args'': hostvars[inventory_hostname].ansible_ssh_extra_args | default(''''),
-          ''output'': backup_local_temp.path ~ ''/backup.tar.gz''} | to_json }}'
-        stdin: "import json, pathlib, shlex, subprocess, sys\nconfig = json.loads(sys.argv[1])\ncommand = ['ssh',\
-          \ '-T', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=30',\n           '-o', 'ServerAliveInterval=15',\
-          \ '-o', 'ServerAliveCountMax=3']\ncommand += shlex.split(config['common_args'])\ncommand += shlex.split(config['extra_args'])\n\
-          if config['key']:\n    command += ['-i', str(pathlib.Path(config['key']).expanduser())]\ncommand += ['-p',\
-          \ str(config['port']), '-l', config['user'], '--', config['host']]\ncommand.append('set -eu\\nwork=$(mktemp\
-          \ -d /tmp/controller-openwrt.XXXXXX)\\ntrap \\'rm -f \"$work/backup.tar.gz\" \"$work/log\"; rmdir \"$work\"\
-          \\' EXIT\\nif ! sysupgrade -b \"$work/backup.tar.gz\" >\"$work/log\" 2>&1; then\\n    cat \"$work/log\"\
-          \ >&2\\n    exit 1\\nfi\\ntest -s \"$work/backup.tar.gz\"\\ntar -tzf \"$work/backup.tar.gz\" | grep -q \"[^/]$\"\
-          \ || { echo \"Archiv ohne Nutzdaten\" >&2; exit 1; }\\ncat \"$work/backup.tar.gz\"\\n')\nwith open(config['output'],\
-          \ 'wb') as output:\n    result = subprocess.run(command, stdout=output, stderr=subprocess.PIPE, timeout=180)\n\
-          if result.returncode:\n    sys.stderr.write(result.stderr.decode('utf-8', errors='replace'))\n    raise\
-          \ SystemExit(result.returncode)\nsize = pathlib.Path(config['output']).stat().st_size\nif size == 0:\n\
-          \    raise SystemExit('SSH lieferte ein leeres Archiv')\nprint('Archiv uebertragen: ' + str(size) + '\
-          \ Bytes')\n"
-      delegate_to: localhost
-      become: false
-      vars:
-        ansible_python_interpreter: '{{ ansible_playbook_python }}'
-      changed_when: true
-    - name: Paketliste lokal ablegen
-      ansible.builtin.copy:
-        content: '{{ backup_packages.stdout }}'
-        dest: '{{ backup_local_temp.path }}/packages.txt'
-        mode: '0600'
-      delegate_to: localhost
-      become: false
-      vars:
-        ansible_python_interpreter: '{{ ansible_playbook_python }}'
-    - name: Sicherung prüfen und auf SMB übernehmen
-      ansible.builtin.include_tasks: tasks/commit.yml
-    always:
-    - name: Lokalen Arbeitsordner entfernen
-      ansible.builtin.file:
-        path: '{{ backup_local_temp.path }}'
-        state: absent
-      delegate_to: localhost
-      become: false
-      vars:
-        ansible_python_interpreter: '{{ ansible_playbook_python }}'
+    backup_addon_mount_prefix: playbooks/homelab
+    backup_addon_playbook: playbooks/backup
+    # The handler sets ANSIBLE_PROJECT_ROOT; otherwise derive it from the installed location.
+    backup_project_root: >-
+      {{ lookup('ansible.builtin.env', 'ANSIBLE_PROJECT_ROOT')
+         | default(playbook_dir ~ '/../../../..', true) | ansible.builtin.realpath }}
+    backup_core_tasks: "{{ backup_project_root }}/playbooks/backup/tasks"
   pre_tasks:
-  - name: Backup-Defaults und vorhandene lokale Variablen laden
-    ansible.builtin.include_tasks: tasks/load_defaults.yml
-  - name: Backup-Funktion pruefen
-    ansible.builtin.assert:
-      that:
-      - features.backup | default(true) | bool
+    - name: End successfully when OpenWrt backup is disabled
+      ansible.builtin.meta: end_host
+      when: not (features.openwrt_backup | default(false) | bool)
+      tags: [always]
+
+    - name: Require an explicit router target selection
+      ansible.builtin.assert:
+        that: ansible_limit | default('') | length > 0
+        fail_msg: Supply --limit HOST or --limit openwrt_router.
+      tags: [always]
+
+    - name: Verify the installed add-on layout and the shared backup interface
+      ansible.builtin.assert:
+        that:
+          - (playbook_dir | ansible.builtin.realpath)
+            == backup_project_root ~ '/' ~ backup_addon_mount_prefix ~ '/' ~ backup_addon_playbook
+          - (backup_core_tasks ~ '/load_defaults.yml') is file
+          - (backup_core_tasks ~ '/preflight.yml') is file
+          - (backup_core_tasks ~ '/commit.yml') is file
+          - (backup_project_root ~ '/roles/operation_results/tasks/record.yml') is file
+          - (backup_project_root ~ '/scripts/trusted_source.py') is file
+        fail_msg: >-
+          Run the OpenWrt backup from the installed Homelab add-on below
+          playbooks/homelab of a controller that provides the shared backup tasks.
+      run_once: true
+      delegate_to: localhost
+      tags: [always]
+  tasks:
+    - name: Back up each router independently
+      ansible.builtin.include_tasks: tasks/openwrt_router.yml
+      when: not ansible_check_mode
+
+    # By name: the shared notice callback recognizes only the role operation_results,
+    # resolved through the controller roles_path (ansible.cfg or ANSIBLE_ROLES_PATH).
+    - name: Report unsuccessful OpenWrt backups after all routers finished
+      ansible.builtin.include_role:
+        name: operation_results

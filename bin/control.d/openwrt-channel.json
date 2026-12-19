@@ -6,9 +6,10 @@
       "description": "WLAN-Kanaele und Auslastung anzeigen",
       "handler": "bin/control.d/openwrt-channel.sh",
       "feature": "openwrt",
+      "schedule_policy": "approval",
       "requires": [
-        "lib/control/helpers.sh",
-        "playbooks/network/openwrt/openwrt_get_wlan-channel.yml"
+        "bin/control.d/homelab-common.sh",
+        "playbooks/homelab/playbooks/network/openwrt/openwrt_get_wlan-channel.yml"
       ],
       "aliases": [
         {

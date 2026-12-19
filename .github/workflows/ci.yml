@@ -30,6 +30,7 @@ jobs:
         shell: bash
     env:
       PYTHONDONTWRITEBYTECODE: '1'
+      ALLGM_REVISION: 8110869f20b2276cfdeb8c1db1e8baef7d08749e
     steps:
       - name: Install system dependencies
         run: |
@@ -59,13 +60,15 @@ jobs:
         run: |
           allgm="$RUNNER_TEMP/allgm"
           git init -q "$allgm"
-          git -C "$allgm" fetch --quiet --depth 1 https://github.com/v4z00/Ansible-Allgm.git 816a4988c14b2b3231f100f2731e69c19abc68d0
+          git -C "$allgm" fetch --quiet --depth 1 https://github.com/v4z00/Ansible-Allgm.git "$ALLGM_REVISION"
           git -C "$allgm" checkout --quiet --detach FETCH_HEAD
+          test "$(git -C "$allgm" rev-parse HEAD)" = "$ALLGM_REVISION"
+          echo "ALLGM_ROOT=$allgm" >> "$GITHUB_ENV"
           echo "ANSIBLE_ROLES_PATH=$GITHUB_WORKSPACE/roles:$allgm/roles" >> "$GITHUB_ENV"
           ansible-galaxy collection install -r "$allgm/requirements.yml"
 
       - name: Verify SHA-256 manifest
-        run: python3 .githooks/staging_manifest.py verify Homelab HEAD
+        run: python3 "$ALLGM_ROOT/update_check/staging_manifest.py" addon-verify Homelab-Addon HEAD
 
       - name: ShellCheck
         run: |
@@ -96,8 +99,67 @@ jobs:
           ruff check .
           ruff format --check .
 
-      - name: pytest
-        run: python3 -m pytest -ra
+      - name: Required pair tests with Allgm 8110869
+        run: |
+          umask 077
+          test -x "$(command -v ansible-playbook)"
+          python3 -m pytest -ra
 
       - name: ansible-lint production profile
         run: ansible-lint --offline --profile production playbooks roles
+
+  latest-allgm:
+    name: Latest signed Allgm release (advisory)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch and verify the latest Allgm release
+        run: |
+          umask 077
+          reference="$RUNNER_TEMP/allgm-reference"
+          git init -q "$reference"
+          git -C "$reference" fetch --quiet --depth 1 \
+            https://github.com/v4z00/Ansible-Allgm.git 8110869f20b2276cfdeb8c1db1e8baef7d08749e
+          git -C "$reference" checkout --quiet --detach FETCH_HEAD
+          export ALLGM_TRUST_TOOLS="$reference/tools"
+          if ! python3 - <<'PYTHON'
+          import os
+          from pathlib import Path
+          import sys
+
+          sys.path.insert(0, os.environ["ALLGM_TRUST_TOOLS"])
+          import release_policy
+          import release_trust
+
+          root = Path(os.environ["RUNNER_TEMP"])
+          policy = release_policy.load_or_provision(root / "allgm-trust", approve=lambda _: True)
+          release = release_trust.fetch_release(
+              policy, "Allgm", policy.source("Allgm"), "stable", root / "allgm-latest", controller=root
+          )
+          print(f"Verified latest signed Allgm release: {release.tag} ({release.commit})")
+          PYTHON
+          then
+            echo "::warning::Could not verify the latest signed Allgm release."
+            exit 1
+          fi
+          echo "ALLGM_ROOT=$RUNNER_TEMP/allgm-latest" >> "$GITHUB_ENV"
+      - name: Run advisory installed pair checks
+        run: |
+          umask 077
+          python3 -m venv "$RUNNER_TEMP/latest-venv"
+          export PATH="$RUNNER_TEMP/latest-venv/bin:$PATH"
+          python -m pip install ansible-core==2.19.15 pytest==9.2.0
+          if ! ansible-galaxy collection install -r "$ALLGM_ROOT/requirements.yml"; then
+            echo "::warning::Could not install collections for the latest signed Allgm release."
+            exit 1
+          fi
+          if ! python -m pytest -ra tools/test_installed_addon.py; then
+            echo "::warning::Homelab-Addon did not pass the installed pair checks with the latest signed Allgm release."
+            exit 1
+          fi

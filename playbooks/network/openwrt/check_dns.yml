@@ -5,4 +5,5 @@
   vars:
     openwrt_operation: dns
   roles:
-  - openwrt_operations
+  - role: openwrt_operations
+    when: features.openwrt | default(false) | bool

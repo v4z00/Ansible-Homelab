@@ -71,7 +71,7 @@ Beschreibung und Quellhashs gemeinsam pruefen. Die Datenbank ist nur Cache.
     "roles/openwrt_mac_vlans/tasks/main.yml"
   ],
   "source_hashes": {
-    "roles/openwrt_mac_vlans/tasks/main.yml": "5628066232c3a4e2f408a940c008314338d89dea21c738b67546066b8a684298"
+    "roles/openwrt_mac_vlans/tasks/main.yml": "5573caadf58f671c355ffa4e9da8d8960c62ede1128c349b0b1b11476d8f15f2"
   },
   "i18n": {
     "de": {

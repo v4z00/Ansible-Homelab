@@ -1,0 +1,98 @@
+---
+# Reads sysupgrade -b and the package list over the shared A0 SSH command.
+# Inventory may confirm a port and identity; transport options come from trusted OpenSSH settings.
+- name: Reject Ansible-specific SSH arguments for the shared OpenSSH transport
+  ansible.builtin.assert:
+    that:
+      - hostvars[inventory_hostname].ansible_ssh_args | default('') == ''
+      - hostvars[inventory_hostname].ansible_ssh_common_args | default('') == ''
+      - hostvars[inventory_hostname].ansible_ssh_extra_args | default('') == ''
+    fail_msg: >-
+      Set transport options for this router in the controller's OpenSSH configuration.
+      Ansible SSH arguments are not forwarded to the shared trusted-source command.
+
+- name: Read the OpenWrt archive and package list over the shared SSH command
+  ansible.builtin.command:
+    expand_argument_vars: false
+    argv:
+      - "{{ backup_controller_python }}"
+      - '-'
+      - >-
+        {{ {'project': backup_project_root,
+            'destination': (hostvars[inventory_hostname].ansible_user | default(openwrt_backup_user | default('root')))
+                           ~ '@' ~ (hostvars[inventory_hostname].ansible_host | default(inventory_hostname)),
+            'port': hostvars[inventory_hostname].ansible_port
+                    | default(hostvars[inventory_hostname].ansible_ssh_port | default('')),
+            'identity': hostvars[inventory_hostname].ansible_private_key_file
+                        | default(hostvars[inventory_hostname].ansible_ssh_private_key_file | default('')),
+            'stage': backup_local_temp.path} | to_json }}
+    stdin: |
+      import json, os, subprocess, sys, tarfile
+      from pathlib import Path
+
+      config = json.loads(sys.argv[1])
+      sys.path.insert(0, str(Path(config['project']) / 'scripts'))
+      from trusted_source import SourceError, ssh_command  # noqa: E402
+
+      PACKAGES = (
+          'if command -v apk >/dev/null 2>&1; then apk info; '
+          'elif command -v opkg >/dev/null 2>&1; then opkg list-installed; '
+          "else echo 'no supported package manager' >&2; exit 1; fi"
+      )
+      ARCHIVE = (
+          'set -eu; work=$(mktemp -d /tmp/controller-openwrt.XXXXXX); '
+          'trap \'rm -f "$work/backup.tar.gz" "$work/log"; rmdir "$work"\' EXIT; '
+          'sysupgrade -b "$work/backup.tar.gz" >"$work/log" 2>&1 || exit 1; '
+          'test -s "$work/backup.tar.gz"; cat "$work/backup.tar.gz"'
+      )
+
+      def verify_inventory_ssh_settings():
+          port, key = config['port'], config['identity']
+          if port == '' and key == '':
+              return
+          base = ssh_command(config['destination'], [])
+          result = subprocess.run([base[0], '-G', *base[1:-1]], capture_output=True, text=True, timeout=15)
+          if result.returncode:
+              raise SystemExit('Cannot read effective OpenSSH configuration for this router.')
+          settings = [line.partition(' ')[::2] for line in result.stdout.splitlines()]
+          if port != '' and ('port', str(port)) not in settings:
+              raise SystemExit('The inventory port must match the effective OpenSSH Port.')
+          if key != '':
+              identity = Path(key).expanduser()
+              configured = [Path(value).expanduser() for name, value in settings if name == 'identityfile']
+              if not identity.is_absolute() or configured != [identity] or ('identitiesonly', 'yes') not in settings:
+                  raise SystemExit('The inventory key must match a single absolute OpenSSH IdentityFile with IdentitiesOnly yes.')
+
+      def read(script, what):
+          try:
+              command = ssh_command(config['destination'], ['sh', '-c', script])
+          except SourceError as error:
+              raise SystemExit(str(error)) from None
+          result = subprocess.run(command, capture_output=True, timeout=300, check=False)
+          if result.returncode == 255:
+              raise SystemExit('SSH connection or host key verification failed while reading the ' + what + '.')
+          if result.returncode or not result.stdout.strip():
+              raise SystemExit('The router returned no ' + what + '.')
+          return result.stdout
+
+      def store(name, data):
+          fd = os.open(Path(config['stage']) / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+          with os.fdopen(fd, 'wb') as stream:
+              stream.write(data)
+
+      verify_inventory_ssh_settings()
+      packages = read(PACKAGES, 'package list')
+      archive = read(ARCHIVE, 'sysupgrade archive')
+      store('packages.txt', packages)
+      store('backup.tar.gz', archive)
+      with tarfile.open(Path(config['stage']) / 'backup.tar.gz', 'r:gz') as bundle:
+          files = sum(1 for member in bundle if member.isfile())
+      if not files:
+          raise SystemExit('The sysupgrade archive contains no files.')
+      print(json.dumps({'archive_bytes': len(archive), 'archive_files': files, 'packages': len(packages.splitlines())}))
+  delegate_to: localhost
+  become: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+  changed_when: true
+  no_log: true

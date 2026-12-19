@@ -2,20 +2,19 @@
 - name: OpenWrt MAC-VLAN-Konfiguration abgleichen und aktivieren
   hosts: openwrt_router
   serial: 1
-  any_errors_fatal: true
   gather_facts: false
   become: false
-  vars_files:
-    - "{{ playbook_dir }}/../../../group_vars/openwrt_router/mac_vlans.yml"
   pre_tasks:
-    - name: Bewusste Aktivierung und Zielbegrenzung pruefen
+    - name: Bei deaktiviertem Feature überspringen
+      ansible.builtin.meta: end_host
+      when: not (features.openwrt_mac_vlans | default(false) | bool)
+      tags: [always]
+
+    - name: Zielbegrenzung prüfen
       ansible.builtin.assert:
         that:
-          - openwrt_mac_vlans_enabled | default(false) | bool
           - ansible_limit | default('') | length > 0
-        fail_msg: >-
-          In group_vars/openwrt_router/mac_vlans.yml openwrt_mac_vlans_enabled
-          aktivieren und mit --limit HOST starten.
+        fail_msg: Mit --limit HOST starten.
       tags: [always]
   roles:
     - role: openwrt_mac_vlans

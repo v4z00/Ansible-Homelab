@@ -6,9 +6,10 @@
       "description": "OpenWrt-Konfigurationen vergleichen",
       "handler": "bin/control.d/openwrt-config-diff.sh",
       "feature": "openwrt",
+      "schedule_policy": "automatic",
       "requires": [
-        "lib/control/helpers.sh",
-        "playbooks/network/openwrt/openwrt_compare.yaml"
+        "bin/control.d/homelab-common.sh",
+        "playbooks/homelab/playbooks/network/openwrt/openwrt_compare.yaml"
       ],
       "aliases": [
         {

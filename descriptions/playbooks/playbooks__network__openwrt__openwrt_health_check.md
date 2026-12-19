@@ -63,7 +63,7 @@ Beschreibung und Quellhashs gemeinsam pruefen. Die Datenbank ist nur Cache.
     "playbooks/network/openwrt/openwrt_health_check.yml"
   ],
   "source_hashes": {
-    "playbooks/network/openwrt/openwrt_health_check.yml": "aa9200f303c385bb8953010a2af1615c8b8c53dbdcaf37c10f4f9aefff95a38f"
+    "playbooks/network/openwrt/openwrt_health_check.yml": "fa379c3d1b2efe5275458b45c05b9595ff81e41c1205b576e6620789cc8dcffe"
   },
   "i18n": {
     "de": {

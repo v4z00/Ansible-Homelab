@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "commands": [{
+    "name": "openwrt-dns",
+    "description": "DNS-Auflösung von OpenWrt prüfen",
+    "handler": "bin/control.d/openwrt-dns.sh",
+    "feature": "openwrt",
+    "schedule_policy": "automatic",
+    "requires": ["bin/control.d/homelab-common.sh", "playbooks/homelab/playbooks/network/openwrt/check_dns.yml"],
+    "aliases": []
+  }]
+}

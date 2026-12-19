@@ -2,8 +2,18 @@
 - name: Zsh Command Center ausrollen
   hosts: all_linux_systems
   become: true
-  gather_facts: true
+  gather_facts: false
+  pre_tasks:
+    - name: Bei deaktiviertem Feature überspringen
+      ansible.builtin.meta: end_host
+      when: not (features.zsh | default(false) | bool)
+      tags: [always]
+
+    - name: Ausdrückliches Ziel prüfen
+      ansible.builtin.assert:
+        that: ansible_limit | default('') | length > 0
+        fail_msg: Mit --limit HOST oder GRUPPE starten.
+      tags: [always]
   roles:
     - role: zsh
-      when: features.zsh | bool
       tags: [optional, zsh]

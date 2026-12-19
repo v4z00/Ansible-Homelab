@@ -3,15 +3,16 @@
   gather_facts: false
   become: true
   pre_tasks:
+  - name: Bei deaktiviertem Feature überspringen
+    ansible.builtin.meta: end_host
+    when: not (features.truenas | default(false) | bool)
+    tags: [always]
   - name: Ausdrueckliches Ziel pruefen
     ansible.builtin.assert:
       that:
       - ansible_limit | default('') | length > 0
       fail_msg: Mit --limit HOST oder GRUPPE starten.
-  - name: Feature pruefen
-    ansible.builtin.assert:
-      that:
-      - features.truenas | default(false) | bool
+    tags: [always]
   tasks:
   - name: Zielnamen und Zieladresse pruefen
     ansible.builtin.assert:

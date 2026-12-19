@@ -5,15 +5,22 @@
   become: false
   strategy: linear
   any_errors_fatal: true
-  tasks:
-    - name: Feature, Zielauswahl und Wellennummer prüfen
+  pre_tasks:
+    - name: Bei deaktiviertem Feature überspringen
+      ansible.builtin.meta: end_host
+      when: not (features.openwrt | default(false) | bool)
+      tags: [always]
+
+    - name: Ziel, Einzelfreigabe und Wellennummer prüfen
       ansible.builtin.assert:
         that:
-          - features.openwrt | default(false) | bool
           - ansible_limit | default('') | length > 0
+          - ansible_check_mode or openwrt_reboot_approved | default(false) | bool
           - openwrt_reboot_wave is not defined or ((openwrt_reboot_wave | string) is match('^[1-9][0-9]{0,4}$') and openwrt_reboot_wave | int <= 65535)
-        fail_msg: OpenWrt aktivieren, ein --limit angeben und Wellen von 1 bis 65535 verwenden.
+        fail_msg: Ein --limit und außerhalb des Check-Modus die Einzelfreigabe angeben. Wellen liegen zwischen 1 und 65535.
+      tags: [always]
 
+  tasks:
     - name: Welle für diesen AP bestimmen
       ansible.builtin.set_fact:
         _openwrt_wave: >-

@@ -63,7 +63,7 @@ Beschreibung und Quellhashs gemeinsam pruefen. Die Datenbank ist nur Cache.
     "playbooks/network/openwrt/check_wan.yml"
   ],
   "source_hashes": {
-    "playbooks/network/openwrt/check_wan.yml": "c4728451ae3a4da483c8b06ea937bf9187ad1210395da58a4869e750e00946d9"
+    "playbooks/network/openwrt/check_wan.yml": "4c83d3b5112efaaf5a830d706e86b554797efff388b754f5800dcb04db2e8654"
   },
   "i18n": {
     "de": {

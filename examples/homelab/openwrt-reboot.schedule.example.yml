@@ -1,11 +1,18 @@
 ---
-# Diesen Eintrag zur lokalen Liste controller_schedules hinzufügen.
+# Diesen Eintrag zur privaten Liste controller_schedules hinzufügen (features.schedules: true).
+# mode: approval legt am letzten Sonntag jedes Monats um 04:00 (Cron-Zeitzone des
+# Controllers) nur eine Freigabe-Erinnerung an. Es wird nichts automatisch ausgeführt;
+# ein Neustart braucht eine eigene Freigabe für Ziel und Zeitpunkt und wird danach
+# manuell gestartet: bin/control openwrt-reboot --limit AP --confirm-approved
+# Vorschau: bin/control schedules --check
 controller_schedules:
-  - name: OpenWrt Monatsneustart
-    minute: '0'
-    hour: '4'
-    weekday: '0'
-    job: >-
-      /usr/bin/test "$(/usr/bin/date -d '+7 days' +\%d)" -le 7 &&
-      cd /root/ansible && /root/ansible/bin/control openwrt-reboot
-      >> /root/ansible/logs/scheduler-openwrt-reboot.log 2>&1
+  - name: openwrt-reboot-monthly
+    command: openwrt-reboot
+    mode: approval
+    cron: {minute: '0', hour: '4', weekday: '0', month_week: last}
+    approval:
+      target: OpenWrt-APs aus dem Inventar dieses Controllers
+      reason: Monatlicher Wartungsneustart der Access Points
+      interruption: WLAN je AP einige Minuten weg, Admin-APs zuletzt
+      manual_steps: Fenster bestätigen, mit --limit AP und --confirm-approved starten, danach openwrt-health prüfen
+    state: present

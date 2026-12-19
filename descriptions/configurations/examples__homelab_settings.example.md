@@ -145,7 +145,7 @@ Beschreibung und Quellhashs gemeinsam pruefen. Die Datenbank ist nur Cache.
     "examples/homelab/settings.example.yml"
   ],
   "source_hashes": {
-    "examples/homelab/settings.example.yml": "b2a2466fbc36f8aaf1bc24b59cff3fcb42825f137dd0fc2c392c5b4a5135fddb"
+    "examples/homelab/settings.example.yml": "55958c705089e771a4b15846245cec25cdd6e0a0b34460e897393e2da4eecda5"
   },
   "i18n": {
     "de": {

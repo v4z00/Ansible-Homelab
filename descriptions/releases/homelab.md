@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0 – 2026-12-19
+
+`Homelab-Addon` is an optional module for Allgm 1.1.12 or later. Its own
+mount and exports retain OpenWrt including backup, TrueNAS routing and Zsh.
+Allgm provides general backups, notifications, time planning and ZFS.
+OpenWrt restarts and Wi-Fi commands are schedulable as approval reminders
+only. See [installation](../../INSTALL.md) for the manual operator cutover.
+
 ## 0.5.12 – 2026-12-19
 
 Homelab's package and CI are paired with Allgm 1.1.11, including the Checkmk artifact verification and settings metadata. Review and update both together. Existing Homelab settings and tasks are unchanged; see Allgm's `checkmk-download` help for the one-time setup for automatic Checkmk downloads.

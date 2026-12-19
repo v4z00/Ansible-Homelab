@@ -6,14 +6,14 @@
       "description": "OpenWrt-APs in Wellen neu starten, Admin-APs zuletzt",
       "handler": "bin/control.d/openwrt-reboot.sh",
       "feature": "openwrt",
+      "schedule_policy": "approval",
       "requires": [
-        "lib/control/helpers.sh",
-        "playbooks/network/openwrt/openwrt_reboot.yml",
-        "roles/openwrt_reboot/tasks/main.yml",
-        "roles/openwrt_reboot/action_plugins/openwrt_verified_reboot.py",
-        "playbooks/network/openwrt/reboot_wave.yml",
-        "scripts/openwrt_reboot_worker.sh",
-        "lib/controller_environment.sh"
+        "bin/control.d/homelab-common.sh",
+        "playbooks/homelab/playbooks/network/openwrt/openwrt_reboot.yml",
+        "playbooks/homelab/roles/openwrt_reboot/tasks/main.yml",
+        "playbooks/homelab/roles/openwrt_reboot/action_plugins/openwrt_verified_reboot.py",
+        "playbooks/homelab/playbooks/network/openwrt/reboot_wave.yml",
+        "playbooks/homelab/playbooks/network/openwrt/openwrt_reboot_worker.sh"
       ],
       "aliases": [
         {
@@ -24,7 +24,8 @@
           "name": "openwrt-reboot",
           "args": []
         }
-      ]
+      ],
+      "usage": "--limit HOST [--check | --confirm-approved]"
     }
   ]
 }

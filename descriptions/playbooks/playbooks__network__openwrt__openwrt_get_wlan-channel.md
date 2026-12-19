@@ -63,7 +63,7 @@ Beschreibung und Quellhashs gemeinsam pruefen. Die Datenbank ist nur Cache.
     "playbooks/network/openwrt/openwrt_get_wlan-channel.yml"
   ],
   "source_hashes": {
-    "playbooks/network/openwrt/openwrt_get_wlan-channel.yml": "9a57dc25364259515484ebe876117577a9f0208233341ca83865f43d2f4c3970"
+    "playbooks/network/openwrt/openwrt_get_wlan-channel.yml": "c955559534a7f77871652f78fd5bf7ccb1cfbbeb6caa4ae7afc765ee11184cc4"
   },
   "i18n": {
     "de": {

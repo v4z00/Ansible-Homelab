@@ -6,9 +6,10 @@
       "description": "OpenWrt-GUI einschalten",
       "handler": "bin/control.d/openwrt-gui-on.sh",
       "feature": "openwrt",
+      "schedule_policy": "approval",
       "requires": [
-        "lib/control/helpers.sh",
-        "playbooks/network/openwrt/manage_openwrt_gui.yml"
+        "bin/control.d/homelab-common.sh",
+        "playbooks/homelab/playbooks/network/openwrt/manage_openwrt_gui.yml"
       ],
       "aliases": [
         {

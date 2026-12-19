@@ -100,9 +100,9 @@ Für bereits verwaltete WLAN-Abschnitte setzt du `openwrt_managed_prefix` auf da
     "lib/control/helpers.sh"
   ],
   "source_hashes": {
-    "bin/control.d/openwrt-mac-vlans.json": "6df61f117e09123e59cbc7675aa2d1612cb33b57988dbe42f58444d73e8a945c",
-    "bin/control.d/openwrt-mac-vlans.sh": "0681f44b469c4a0da9ae39029ec2a707115e85fc0210c59ec49d6098dc39fd4d",
-    "lib/control/helpers.sh": "0e85c228bff745eb7ca81fa523a35588d5e935b83a976a66844f738ee119de6b"
+    "bin/control.d/openwrt-mac-vlans.json": "7ff2498c4aee6238b318587575adca7625466a70b1d44d0f254e14c701d53e37",
+    "bin/control.d/openwrt-mac-vlans.sh": "174f55ae1cfcd7d0d08c538baf4bfe6100ac374e9e0529b88d9038079c6e9e65",
+    "lib/control/helpers.sh": "0c677af37e107d991059f976f9991a1b0bfd36f9543c7932a194f13ae8964049"
   },
   "i18n": {
     "de": {

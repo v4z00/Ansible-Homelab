@@ -1,7 +1,8 @@
 #!/bin/sh
 set -eu
 cd "$(git rev-parse --show-toplevel)"
+allgm=${CONTROLLER_BASE_REPO:-"$PWD/../../Ansible-Allgm/repo"}
 while read -r local_ref local_oid _remote_ref _remote_oid; do
   case "$local_ref" in '(delete)') continue ;; esac
-  python3 .githooks/staging_manifest.py verify Homelab "$local_oid"
+  python3 "$allgm/update_check/staging_manifest.py" addon-verify Homelab-Addon "$local_oid"
 done
