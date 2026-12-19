@@ -23,7 +23,7 @@
       "mode": "0644"
     },
     ".github/workflows/ci.yml": {
-      "sha256": "528b371d0017ee900b73b4f650fac68d84547f60e2d8bfb97774849ac863cc36",
+      "sha256": "d0235526fbc8232fe58cd90c6fe08a22291493d5f508e0d331402918b1d3b112",
       "mode": "0644"
     },
     ".gitignore": {
@@ -31,11 +31,11 @@
       "mode": "0644"
     },
     "INSTALL.de.md": {
-      "sha256": "6749268ed56123e33d819529647e38197f814b1e55756221ba1b03c7f1c94f01",
+      "sha256": "e2afd54b00360e022ab5acab2f37e6c5ebe1c936f94817e47d496049ce2a6628",
       "mode": "0644"
     },
     "INSTALL.md": {
-      "sha256": "564cf00c6da0362c08ffd235f9b9769d8b029437c7818fb5a35b4bf5c54d5179",
+      "sha256": "a5fe752d69b63edff09e40be594edcfe445fcd0d6a35b3035d1a0c1c32d76b39",
       "mode": "0644"
     },
     "LICENSE": {
@@ -303,7 +303,7 @@
       "mode": "0644"
     },
     "descriptions/releases/homelab.md": {
-      "sha256": "2acdc0d4be5f93a2d9c72fc3686622c7e60de226136b208814256889884c8d68",
+      "sha256": "48331d9ef42ed60290b96d7246867133c481bd3815d1c79a5e6deef04a4a293e",
       "mode": "0644"
     },
     "descriptions/roles/roles__openwrt_mac_vlans.md": {

@@ -8,7 +8,9 @@ Wenn das Paar verfügbar und Allgms Herausgeber für diesen Kanal unabhängig ge
 sudo bin/control addon add Homelab-Addon=https://github.com/v4z00/Ansible-Homelab.git
 ```
 
-Allgm erkennt Repository und Modul-ID anhand seines signierten Katalogs und verwendet den bereits autorisierten Kanalschlüssel. Eine separate Herausgeber-Schlüsseldatei ist nicht nötig. Der Add-on-Befehl verwendet den Kanal des installierten Allgm-Releases. Den Plan prüfen und denselben Befehl erst nach Freigabe mit `--apply PLAN_SHA256` ausführen.
+Allgm erkennt Repository und Modul-ID anhand seines signierten Katalogs. Es verifiziert den festgelegten `Homelab`-Vorgänger-Tag mit der vorhandenen Homelab-Vertrauensregel desselben Kanals und verlangt für den neuen Tag denselben SSH-Signaturfingerabdruck. Ein zweiter für Allgm zugelassener Schlüssel genügt nicht. Eine separate Herausgeber-Schlüsseldatei ist nicht nötig. Der Add-on-Befehl verwendet den Kanal des installierten Allgm-Releases. Den Plan prüfen und denselben Befehl erst nach Freigabe mit `--apply PLAN_SHA256` ausführen.
+
+Der Bootstrap aus Allgm 1.1.11 kann auf einem separaten Staging-Testziel mit eingerichteter Staging-Vertrauensbasis zunächst das signierte Allgm allein installieren. `Homelab-Addon` kann er noch nicht registrieren; dazu `addon add` aus dem aktualisierten Allgm aufrufen. Für einen Offline-Test muss das Add-on-Bundle den neuen Tag und den festgelegten Vorgänger-Tag enthalten.
 
 `bin/control doctor`, `bin/control modules-check` und `bin/control update-check --check --offline` prüfen die Installation. Nur die benötigten Werte aus dem [Einstellungsbeispiel](examples/homelab/settings.example.yml) in die privaten Variablen übernehmen. Weitere Updates über Allgms gemeinsamen signierten Plan mit `bin/control update-check --remote` und `--apply` durchführen. Auf isolierten Staging-Controllern `--staging` und die zugehörige Vertrauensregel durchgängig verwenden.
 
