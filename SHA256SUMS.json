@@ -23,7 +23,7 @@
       "mode": "0644"
     },
     ".github/workflows/ci.yml": {
-      "sha256": "78268a46fac29ba707cab0f2d8ef5cfd1d5b15d43afe30e569439a95d02716f9",
+      "sha256": "5d5a35eac4f76ac874b1c672764c4e565c26a1f0944b4eea00ea43a49a52294b",
       "mode": "0644"
     },
     ".gitignore": {
@@ -51,7 +51,7 @@
       "mode": "0644"
     },
     "SECURITY-BALANCE.md": {
-      "sha256": "0d8b8480dd84b5f39ce51623c3ec047b6ca7ca64540cb7486b4bb7d0f8a4938b",
+      "sha256": "c848f2e1a28829d53f8d9ac1c43c1f9848c11d851f3f97221d594b76314a5134",
       "mode": "0644"
     },
     "SECURITY.md": {
@@ -147,11 +147,11 @@
       "mode": "0755"
     },
     "bin/control.d/openwrt-reboot.json": {
-      "sha256": "8c0f64abf0111056c3bf94a68f618cede7fea366fec403bfff4be80ad3e75d4c",
+      "sha256": "1b7366caa423eaa102b23d58ba8ab80a885af8ffc493b6c44d5da5b760e7e7f3",
       "mode": "0644"
     },
     "bin/control.d/openwrt-reboot.sh": {
-      "sha256": "793fcfcf1fd4c972a2f673b9552640298af1edf938dbc06b1fd30058241f11b7",
+      "sha256": "9e4a3e16bb1f1f67488b0694b0c32d490f89482cc3bb6212905a8fa6c12f9798",
       "mode": "0755"
     },
     "bin/control.d/openwrt-wan.json": {
@@ -223,7 +223,7 @@
       "mode": "0644"
     },
     "descriptions/commands/openwrt-reboot.md": {
-      "sha256": "751412f2eb0867ef9ae35a3d8554803eb0f0556f93a64408285bad4506d5c55f",
+      "sha256": "d1a037c21d19be457b399da457fb822b63cca0a7e9e3762d309137de3e40b7b1",
       "mode": "0644"
     },
     "descriptions/commands/openwrt-wan.md": {
@@ -303,7 +303,7 @@
       "mode": "0644"
     },
     "descriptions/releases/homelab.md": {
-      "sha256": "821df7ebc0c934a6dfbd48e4395bbd94bf132314d843b03752a6b9dd841f83dd",
+      "sha256": "a41d2ccb2354be5adb20f85f2e30a74a5f4bdf1a7112a97eb94a4eafb5bfc492",
       "mode": "0644"
     },
     "descriptions/roles/roles__openwrt_mac_vlans.md": {
@@ -327,7 +327,7 @@
       "mode": "0644"
     },
     "examples/homelab/openwrt-reboot.schedule.example.yml": {
-      "sha256": "437d4326e35436b57e2f0f2ab5e5cbf7fe1cb3d9b6ccb3a9cc0b02f4ff4c5de0",
+      "sha256": "243e4847289479ec4796a6653662959e44d528afb52189f1734a84ad470252cb",
       "mode": "0644"
     },
     "examples/homelab/settings.example.yml": {
@@ -475,7 +475,7 @@
       "mode": "0644"
     },
     "tools/test_installed_addon.py": {
-      "sha256": "de63ce5577961f50ac9c519d58ccb42e3bbe106addcf4518ca6f14001c23662d",
+      "sha256": "1c21cb4bf5b7636253ce0328b5d023bbd3fc88a19598783507e5cfa8222ef742",
       "mode": "0644"
     },
     "tools/test_openwrt_backup_addon.py": {

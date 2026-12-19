@@ -4,6 +4,7 @@ source "${CONTROL_PROJECT_ROOT:?}/bin/control.d/homelab-common.sh"
 root=$CONTROL_PROJECT_ROOT
 playbook="$HOMELAB_ROOT/playbooks/network/openwrt/openwrt_reboot.yml"
 approved=false
+scheduled=${CONTROL_SCHEDULE_AUTOMATIC:-0}
 preview=false
 has_limit=false
 args=()
@@ -15,11 +16,15 @@ for arg in "$@"; do
   esac
   args+=("$arg")
 done
+if [[ $scheduled == 1 && $has_limit == false ]]; then
+  args=(--limit openwrt_router "${args[@]}")
+  has_limit=true
+fi
 if [[ $preview == true ]]; then
   run_playbook_logged openwrt-reboot "$playbook" "${args[@]}"
   exit
 fi
-if [[ $approved != true || $has_limit != true ]]; then
+if [[ $has_limit != true || ($approved != true && $scheduled != 1) ]]; then
   printf '%s\n' 'Neustart braucht Einzelfreigabe für Ziel und Zeitpunkt, --limit und --confirm-approved.' >&2
   exit 2
 fi
@@ -36,7 +41,7 @@ if ! id=$(tmux new-session -d -P -F '#{session_id}' -s "$session" -c "$root" /bi
   exit 1
 fi
 printf 'OpenWrt-Neustart läuft in tmux. Verbinden: tmux attach -t %s\n' "$session"
-if [[ -t 0 && -t 1 && -z ${TMUX:-} ]]; then
+if [[ $scheduled != 1 && -t 0 && -t 1 && -z ${TMUX:-} ]]; then
   tmux attach-session -t "$id" || true
   if [[ ! -s "$status" ]] && tmux has-session -t "$id" 2>/dev/null; then
     echo "Sitzung gelöst. Der Neustart läuft weiter."

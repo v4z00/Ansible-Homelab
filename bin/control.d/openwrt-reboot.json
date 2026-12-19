@@ -6,7 +6,7 @@
       "description": "OpenWrt-APs in Wellen neu starten, Admin-APs zuletzt",
       "handler": "bin/control.d/openwrt-reboot.sh",
       "feature": "openwrt",
-      "schedule_policy": "approval",
+      "schedule_policy": {"modes": ["approval", "automatic"], "default": "approval"},
       "requires": [
         "bin/control.d/homelab-common.sh",
         "playbooks/homelab/playbooks/network/openwrt/openwrt_reboot.yml",

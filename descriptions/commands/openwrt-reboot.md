@@ -13,11 +13,15 @@ uses tmux and checks for a new boot ID and ubus reachability. Reattach with
 in order; unnumbered APs run individually, then the admin APs last. A failed
 wave prevents subsequent waves. See the [inventory example](../../examples/homelab/openwrt-reboot.inventory.example.yml).
 
-`wifi-reboot` is an alias with the same `schedule_policy: approval`. The
-[monthly example](../../examples/homelab/openwrt-reboot.schedule.example.yml)
-records an approval reminder at 04:00 on the last Sunday. Allgm's scheduler never
-calls the handler. Review the reminder's target, reason, outage and manual
-actions and get the separate approval before any restart.
+`wifi-reboot` inherits the same policy. Without a mode or with `mode: approval`,
+the [monthly example](../../examples/homelab/openwrt-reboot.schedule.example.yml)
+records a reminder at 04:00 on the last Sunday, even without an `approval` block.
+Only an explicit `mode: automatic` allows the schedule to invoke the handler.
+In that mode, omitting `--limit` selects `openwrt_router` as in the old monthly
+job. The same waves, recovery checks and exclusive tmux session apply, and the
+scheduled job waits for completion without asking for input. Before enabling
+a real automatic restart, secure the separate operational approval. Use
+`bin/control schedules --check` for a plan without a restart or Cron write.
 
 <details>
 <summary>Catalog metadata (JSON)</summary>
@@ -37,20 +41,20 @@ actions and get the separate approval before any restart.
     "playbooks/homelab/playbooks/network/openwrt/openwrt_reboot.yml"
   ],
   "source_hashes": {
-    "bin/control.d/openwrt-reboot.json": "8c0f64abf0111056c3bf94a68f618cede7fea366fec403bfff4be80ad3e75d4c",
-    "bin/control.d/openwrt-reboot.sh": "793fcfcf1fd4c972a2f673b9552640298af1edf938dbc06b1fd30058241f11b7",
+    "bin/control.d/openwrt-reboot.json": "1b7366caa423eaa102b23d58ba8ab80a885af8ffc493b6c44d5da5b760e7e7f3",
+    "bin/control.d/openwrt-reboot.sh": "9e4a3e16bb1f1f67488b0694b0c32d490f89482cc3bb6212905a8fa6c12f9798",
     "playbooks/homelab/playbooks/network/openwrt/openwrt_reboot_worker.sh": "c2a222fe13ab2edb305df7e325846a99e965a0ae7d6a62111ceb68beeb295579",
     "playbooks/homelab/playbooks/network/openwrt/openwrt_reboot.yml": "5af5744507c8e8c30ae583208e60c96171b6579048bf8987b10974a30f2d36b1"
   },
   "i18n": {
     "de": {
       "title": "OpenWrt-Neustart",
-      "description": "Neustart erst nach Einzelfreigabe.",
+      "description": "Manuelle Einzelfreigabe oder ausdrücklich automatisch konfigurierter Neustart-Zeitplan.",
       "fields": {}
     },
     "en": {
       "title": "OpenWrt restart",
-      "description": "Restart only after individual approval.",
+      "description": "Manual individual approval or explicitly authorized automatic scheduling.",
       "fields": {}
     }
   }

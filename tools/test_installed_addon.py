@@ -178,7 +178,10 @@ class InstalledAddon(unittest.TestCase):
                     self.assertEqual(result['failed'], [])
                     self.assertIn('bin/control', result['present'][0]['command_line'])
                 else:
-                    self.assertEqual(len(result['failed']), 1)
+                    self.assertEqual(result['failed'], [])
+                    (default,) = result['present']
+                    self.assertIn('--remind', default['command_line'])
+                    self.assertIn('target', json.loads(base64.b64decode(default['approval_payload'])))
                     entries[0].update(mode='approval', approval=approval)
                     rendered = run(arguments, data=json.dumps(entries), env=self.env)
                     self.assertEqual(rendered.returncode, 0, rendered.stderr)
@@ -216,6 +219,80 @@ class InstalledAddon(unittest.TestCase):
                         self.assertIn('nichts ausgeführt', summary)
                         for value in approval.values():
                             self.assertIn(value, summary)
+
+    def test_explicit_monthly_cron_calls_only_stub_and_keeps_legacy_router_limit(self):
+        self.enable(openwrt=True, schedules=True)
+        with tempfile.TemporaryDirectory(dir=self.work) as directory:
+            fixture = Path(directory)
+            calls = fixture / 'calls.log'
+            ansible = fixture / 'ansible-playbook'
+            ansible.write_text(
+                '#!/bin/sh\n'
+                'case "$*" in *--list-hosts*) '
+                'printf "  play #1 (fixture):\\n    hosts (2):\\n      ap-a\\n      ap-admin\\n"; exit 0;; esac\n'
+                'case "$1" in */openwrt_reboot.yml) printf "%s\\n" "$*" >> "$CALLS";; esac\n'
+            )
+            ansible.chmod(0o700)
+            tmux = fixture / 'tmux'
+            tmux.write_text(
+                '#!/bin/sh\nset -eu\n'
+                'test "$1" = new-session || exit 1\n'
+                'while test "$1" != /bin/bash; do shift; done\n'
+                'test "$2" = "$FIXTURE_WORKER"\n'
+                '"$@" >/dev/null\n'
+                'printf "%%fixture\\n"\n'
+            )
+            tmux.chmod(0o700)
+            (fixture / 'sitecustomize.py').write_text(
+                'import datetime, os\n'
+                'class Clock(datetime.datetime):\n'
+                ' @classmethod\n'
+                ' def now(cls, tz=None):\n'
+                '  return cls.combine(datetime.date.fromisoformat(os.environ["FIXTURE_DAY"]), datetime.time(4), '
+                'tzinfo=tz or datetime.UTC)\n'
+                'datetime.datetime = Clock\n'
+            )
+            self.env.update(
+                PATH=f'{fixture}:{Path(sys.executable).parent}:/usr/bin:/bin',
+                PYTHONPATH=str(fixture),
+                CALLS=str(calls),
+                FIXTURE_WORKER=str(self.pair / MOUNT / 'playbooks/network/openwrt/openwrt_reboot_worker.sh'),
+                FIXTURE_DAY='2026-12-27',
+            )
+            render = [
+                sys.executable,
+                str(self.pair / 'scripts/controller_schedules.py'),
+                '--root',
+                str(self.pair),
+                '--python',
+                sys.executable,
+                '--database',
+                str(fixture / 'jobs.sqlite3'),
+            ]
+            for name in ('openwrt-reboot', 'wifi-reboot'):
+                with self.subTest(command=name):
+                    entry = {
+                        'name': 'monthly',
+                        'command': name,
+                        'mode': 'automatic',
+                        'user': pwd.getpwuid(os.geteuid()).pw_name,
+                        'cron': {'minute': '0', 'hour': '4', 'weekday': '0', 'month_week': 'last'},
+                    }
+                    plan = run(render, data=json.dumps([entry]), env=self.env)
+                    self.assertEqual(plan.returncode, 0, plan.stderr)
+                    (item,) = json.loads(plan.stdout)['present']
+                    invocation = ['/bin/sh', '-c', item['command_line']]
+                    skipped = run(invocation, env=dict(self.env, FIXTURE_DAY='2026-12-20'))
+                    self.assertEqual(skipped.returncode, 0, skipped.stderr)
+                    self.assertFalse(calls.exists())
+                    executed = run(invocation, env=self.env)
+                    self.assertEqual(executed.returncode, 0, executed.stdout + executed.stderr)
+                    (recorded,) = calls.read_text().splitlines()
+                    self.assertIn('--limit openwrt_router', recorded)
+                    self.assertIn('-e openwrt_reboot_approved=true', recorded)
+                    calls.unlink()
+                    self.control(self.pair, name, '--limit', 'ap-a', status=2)
+                    self.assertFalse(calls.exists())
 
     def test_real_ansible_loads_the_installed_playbooks_and_roles(self):
         self.enable(openwrt=True, openwrt_backup=True, openwrt_mac_vlans=True, truenas=True, zsh=True)

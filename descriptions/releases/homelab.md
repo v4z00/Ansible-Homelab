@@ -8,7 +8,10 @@ Allgm provides general backups, notifications, time planning and ZFS.
 OpenWrt restarts and Wi-Fi commands are schedulable as approval reminders
 only. See [installation](../../INSTALL.md) for the manual operator cutover.
 
-The required pair CI uses Allgm commit `a71534ea491275498ec5fdd7adb69dcbb452c5e1`.
+The required pair CI uses Allgm commit `165b3631e858d94aaa47974403abd54e5ace610b`.
+OpenWrt restarts default to a reminder and can run from a separately authorized
+schedule with explicit `mode: automatic`. The former monthly time, default
+router group and ordered waves are preserved.
 OpenWrt backup supports a router-free retention preview. The paired Allgm
 publisher verifies receipts from private local storage before SMB cleanup.
 For signed installation, an Allgm release with the updated catalog reuses

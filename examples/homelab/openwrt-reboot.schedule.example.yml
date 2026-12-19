@@ -1,9 +1,10 @@
 ---
 # Diesen Eintrag zur privaten Liste controller_schedules hinzufügen (features.schedules: true).
-# mode: approval legt am letzten Sonntag jedes Monats um 04:00 (Cron-Zeitzone des
-# Controllers) nur eine Freigabe-Erinnerung an. Es wird nichts automatisch ausgeführt;
-# ein Neustart braucht eine eigene Freigabe für Ziel und Zeitpunkt und wird danach
-# manuell gestartet: bin/control openwrt-reboot --limit AP --confirm-approved
+# Ohne mode bzw. mit mode: approval nur Erinnerung; approval-Text ist optional.
+# Ein separat freigegebener echter Zeitplan kann mode: automatic setzen; dann
+# den approval-Block entfernen. Ohne args bleibt die alte Zielgruppe openwrt_router.
+# Der Termin bleibt der letzte Sonntag um 04:00 in der Cron-Zeitzone des Controllers.
+# Manuell bleibt --limit AP --confirm-approved nötig.
 # Vorschau: bin/control schedules --check
 controller_schedules:
   - name: openwrt-reboot-monthly
