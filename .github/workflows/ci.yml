@@ -9,6 +9,9 @@ on:
 permissions:
   contents: read
 
+env:
+  ALLGM_REVISION: 6c797c97d4c2fd37ff79395ce5de0c74592a043e
+
 jobs:
   checks:
     name: ${{ matrix.name }}
@@ -30,7 +33,6 @@ jobs:
         shell: bash
     env:
       PYTHONDONTWRITEBYTECODE: '1'
-      ALLGM_REVISION: 8110869f20b2276cfdeb8c1db1e8baef7d08749e
     steps:
       - name: Install system dependencies
         run: |
@@ -99,7 +101,7 @@ jobs:
           ruff check .
           ruff format --check .
 
-      - name: Required pair tests with Allgm 8110869
+      - name: Required pair tests with pinned Allgm
         run: |
           umask 077
           test -x "$(command -v ansible-playbook)"
@@ -125,8 +127,9 @@ jobs:
           reference="$RUNNER_TEMP/allgm-reference"
           git init -q "$reference"
           git -C "$reference" fetch --quiet --depth 1 \
-            https://github.com/v4z00/Ansible-Allgm.git 8110869f20b2276cfdeb8c1db1e8baef7d08749e
+            https://github.com/v4z00/Ansible-Allgm.git "$ALLGM_REVISION"
           git -C "$reference" checkout --quiet --detach FETCH_HEAD
+          test "$(git -C "$reference" rev-parse HEAD)" = "$ALLGM_REVISION"
           export ALLGM_TRUST_TOOLS="$reference/tools"
           if ! python3 - <<'PYTHON'
           import os

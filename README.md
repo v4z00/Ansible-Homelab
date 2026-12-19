@@ -14,3 +14,5 @@
 | Maintainers | [Security and automation rules](SECURITY-BALANCE.md) · [Changelog](descriptions/releases/homelab.md) |
 
 The add-on installs below `playbooks/homelab/`, exports distinct commands and hooks, and declares no replacements. An existing Homelab overlay requires a separately approved manual cutover after a verified backup.
+
+Install only from the [signed pair](INSTALL.md): the Allgm release must list `Homelab-Addon` as a known source and the Homelab release must be signed for that module ID. Allgm reuses the authorized channel key.

@@ -8,6 +8,11 @@ Allgm provides general backups, notifications, time planning and ZFS.
 OpenWrt restarts and Wi-Fi commands are schedulable as approval reminders
 only. See [installation](../../INSTALL.md) for the manual operator cutover.
 
+The required pair CI uses Allgm commit `6c797c97d4c2fd37ff79395ce5de0c74592a043e`.
+For signed installation, an Allgm release with the updated catalog reuses
+the authorized channel key for the `Homelab-Addon` identity and existing
+repository URL. No separate publisher-key file is needed.
+
 ## 0.5.12 – 2026-12-19
 
 Homelab's package and CI are paired with Allgm 1.1.11, including the Checkmk artifact verification and settings metadata. Review and update both together. Existing Homelab settings and tasks are unchanged; see Allgm's `checkmk-download` help for the one-time setup for automatic Checkmk downloads.

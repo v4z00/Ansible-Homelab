@@ -14,3 +14,5 @@
 | Pflege | [Sicherheit mit Augenmaß](SECURITY-BALANCE.md) · [Changelog](descriptions/releases/homelab.md) |
 
 Der eigene Mount liegt unter `playbooks/homelab/`; die exportierten Befehle und Hooks ersetzen keine Allgm-Dateien. Die Umstellung einer vorhandenen Overlay-Installation erfolgt separat, manuell und nach einer geprüften Sicherung.
+
+Installiert wird nur das [signierte Paar](INSTALL.de.md): Das Allgm-Release muss `Homelab-Addon` als bekannte Quelle führen und das Homelab-Release muss für diese Modul-ID signiert sein. Allgm verwendet den autorisierten Kanalschlüssel weiter.
