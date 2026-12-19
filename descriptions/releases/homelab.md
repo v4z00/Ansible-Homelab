@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.12 – 2026-12-19
+
+Homelab's package and CI are paired with Allgm 1.1.11, including the Checkmk artifact verification and settings metadata. Review and update both together. Existing Homelab settings and tasks are unchanged; see Allgm's `checkmk-download` help for the one-time setup for automatic Checkmk downloads.
+
+Homelab-Paket und CI sind auf Allgm 1.1.11 abgestimmt, einschließlich der Checkmk-Artefaktprüfung und der Einstellungsmetadaten. Beide gemeinsam prüfen und aktualisieren. Vorhandene Homelab-Einstellungen und Aufgaben bleiben unverändert; die einmalige Einrichtung automatischer Checkmk-Downloads steht in der Allgm-Hilfe zu `checkmk-download`.
+
 ## 0.5.11 – 2026-12-18
 
 Homelab's package and CI use the paired Allgm 1.1.10 source. Review and update both together; no Homelab settings change is required.
