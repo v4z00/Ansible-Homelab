@@ -401,9 +401,6 @@ if '-G' in args:
     sys.exit(0)
 with open(os.environ['FAKE_SSH_LOG'], 'a') as log:
     log.write(json.dumps(args) + '\\n')
-parent = subprocess.run(['ps', '-o', 'args=', '-p', str(os.getppid())], capture_output=True, text=True).stdout
-with open(os.environ['FAKE_SSH_PARENT'], 'a') as log:
-    log.write(parent)
 destination, command = args[args.index('--') + 1], args[args.index('--') + 2]
 if destination.endswith('@ap-down'):
     sys.stderr.write('Host key verification failed.\\n')
@@ -541,7 +538,6 @@ class InstalledOpenWrtBackupPrivacy(unittest.TestCase):
             HOME=str(self.work),
             TMPDIR=str(self.work),
             FAKE_SSH_LOG=str(self.work / 'ssh.jsonl'),
-            FAKE_SSH_PARENT=str(self.work / 'ssh-parent.txt'),
             FAKE_SSH_CONFIG=f'port 2222\nidentityfile {self.identity}\nidentitiesonly yes',
             FAKE_ROUTER_BIN=str(self.work / 'router-bin'),
         )

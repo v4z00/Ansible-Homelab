@@ -23,7 +23,7 @@
       "mode": "0644"
     },
     ".github/workflows/ci.yml": {
-      "sha256": "1d078e93d39c911d5e4c5bb4802c3467f0800accda24323af86fe68408053c91",
+      "sha256": "7436206abeecc1aa54a56f2c19dfa72f82e8bd41ffcf67aef6ef25f91b59fe59",
       "mode": "0644"
     },
     ".gitignore": {
@@ -475,7 +475,7 @@
       "mode": "0644"
     },
     "tools/test_installed_addon.py": {
-      "sha256": "f43e65d974235c99810a7d2e0732738da9fdf42816a64eab90470c130f7f1e7d",
+      "sha256": "984f61da57ac79595fc092d033beb908c0cee0da41e9b71985c3d9ba0c9ca0e4",
       "mode": "0644"
     },
     "tools/test_openwrt_backup_addon.py": {
