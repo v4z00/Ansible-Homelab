@@ -62,12 +62,17 @@ open(sys.argv[2], 'wb').write(payload)
 open(os.path.join(os.environ['FAKE_REFERENCE'], os.environ['FAKE_ROUTER'] + '.tar.gz'), 'wb').write(payload)
 """
 
-FAKE_CHECKER = """import sys
+# Accepts both shared mount-check contracts: Allgm 1.1.12 passes the target as
+# arguments, Allgm 1.1.13 and later as JSON on stdin (--target-stdin).
+FAKE_CHECKER = """import json, sys
 args = sys.argv[1:]
 if args[:1] == ['--mount-fd']:
     args = args[2:]
 if '--read-only' in args:
     args.remove('--read-only')
+if args == ['--target-stdin']:
+    target = json.loads(sys.stdin.read())
+    sys.exit(0 if target == {{'path': {storage!r}, 'source': 'fixture:/data', 'fstype': 'fixturefs'}} else 1)
 sys.exit(0 if args == ['--source=fixture:/data', '--fstype=fixturefs', '--', {storage!r}] else 1)
 """
 

@@ -392,5 +392,216 @@ class InstalledAddon(unittest.TestCase):
             self.assertNotIn('openwrt_reboot.yml', lines)
 
 
+SENTINEL = 'SYNTHETIC-HOMELAB-SENTINEL-7e2a'
+FAKE_SSH = """#!{python}
+import json, os, subprocess, sys
+args = sys.argv[1:]
+if '-G' in args:
+    print(os.environ['FAKE_SSH_CONFIG'])
+    sys.exit(0)
+with open(os.environ['FAKE_SSH_LOG'], 'a') as log:
+    log.write(json.dumps(args) + '\\n')
+parent = subprocess.run(['ps', '-o', 'args=', '-p', str(os.getppid())], capture_output=True, text=True).stdout
+with open(os.environ['FAKE_SSH_PARENT'], 'a') as log:
+    log.write(parent)
+destination, command = args[args.index('--') + 1], args[args.index('--') + 2]
+if destination.endswith('@ap-down'):
+    sys.stderr.write('Host key verification failed.\\n')
+    sys.exit(255)
+env = dict(os.environ, PATH=os.environ['FAKE_ROUTER_BIN'] + ':/usr/bin:/bin')
+sys.exit(subprocess.run(['sh', '-c', command], env=env).returncode)
+"""
+FAKE_SYSUPGRADE = """#!{python}
+import gzip, io, sys, tarfile
+data = b'option key synthetic\\n'
+raw = io.BytesIO()
+with tarfile.open(fileobj=raw, mode='w') as archive:
+    info = tarfile.TarInfo('etc/config/wireless')
+    info.size = len(data)
+    archive.addfile(info, io.BytesIO(data))
+open(sys.argv[2], 'wb').write(gzip.compress(raw.getvalue(), mtime=0))
+"""
+# Accepts the Allgm 1.1.12 argument contract and the 1.1.13 stdin contract.
+FAKE_CHECKER = """import json, os, sys
+from pathlib import Path
+base = Path(__file__).resolve().parents[2]
+args = sys.argv[1:]
+with open(base / 'checker-argv.jsonl', 'a') as log:
+    log.write(json.dumps(args) + '\\n')
+if args[:1] == ['--mount-fd']:
+    args = args[2:]
+args = [arg for arg in args if arg != '--read-only']
+expected = json.loads((base / 'expected-target.json').read_text())
+if (base / 'fail-mount').exists():
+    sys.exit(1)
+if args == ['--target-stdin']:
+    sys.exit(0 if json.loads(sys.stdin.read()) == expected else 1)
+legacy = ['--source=' + expected['source'], '--fstype=' + expected['fstype'], '--', expected['path']]
+sys.exit(0 if args == legacy else 1)
+"""
+
+
+def allgm_version(root):
+    return tuple(int(part) for part in (root / 'VERSION.txt').read_text().strip().split('.')[:3])
+
+
+class InstalledOpenWrtBackupPrivacy(unittest.TestCase):
+    """bin/control openwrt-backup in a really installed pair with synthetic sentinels.
+
+    Mount path, SMB source, private controller settings and the router SSH
+    configuration contain a sentinel that must not appear in stdout, stderr,
+    controller logs, the Script Jobs database or the mount checker arguments.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        if not os.environ.get('ALLGM_ROOT'):
+            raise RuntimeError('ALLGM_ROOT is required to exercise the real Allgm installer')
+        cls.allgm = Path(os.environ['ALLGM_ROOT']).resolve()
+        # Allgm 1.1.12 still passed the mount target in arguments and printed the archive path.
+        cls.private = allgm_version(cls.allgm) >= (1, 1, 13)
+        cls.ansible = Path(sys.executable).with_name('ansible-playbook')
+        if not cls.ansible.is_file():
+            raise unittest.SkipTest('ansible-playbook from the test interpreter is required')
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix='installed-openwrt-')
+        self.addCleanup(temp.cleanup)
+        self.work = Path(temp.name).resolve()
+        self.root = self.work / 'controller'
+        env = dict(os.environ, ANSIBLE_HOME=str(self.work / 'ansible'))
+        env.pop('ANSIBLE_CONFIG', None)
+        installer = [
+            sys.executable,
+            str(self.allgm / 'tools/install_controller.py'),
+            '--unverified-local-checkout',
+            '--lang',
+            'en',
+            '--skip-runtime',
+            '--target',
+            str(self.root),
+            '--addon',
+            str(SOURCE),
+            '--addon-url',
+            f'{NAME}={URL}',
+        ]
+        result = run(installer, env=env)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        python = sys.executable
+        self.storage = self.work / f'mnt-{SENTINEL}'
+        self.storage.mkdir()
+        self.source = f'//nas.example.invalid/{SENTINEL}'
+        self.identity = self.work / f'ssh-{SENTINEL}/id_router'
+        self.identity.parent.mkdir()
+        (self.work / 'expected-target.json').write_text(
+            json.dumps({'path': str(self.storage), 'source': self.source, 'fstype': 'cifs'})
+        )
+        for path, text in (
+            (self.work / 'bin/ssh', FAKE_SSH.format(python=python)),
+            (self.work / 'router-bin/sysupgrade', FAKE_SYSUPGRADE.format(python=python)),
+            (self.work / 'router-bin/opkg', "#!/bin/sh\nprintf 'base-files - 1.0-r1\\n'\n"),
+            (self.work / 'library/bin/backup-target-check', FAKE_CHECKER),
+        ):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+            path.chmod(0o700)
+        settings = self.root / 'group_vars/all/settings.yml'
+        data = yaml.safe_load(settings.read_text())
+        data.setdefault('features', {})['openwrt_backup'] = True
+        private = {
+            'backup_root': str(self.storage),
+            'backup_target_source': self.source,
+            'backup_target_fstype': 'cifs',
+        }
+        if self.private:
+            # Private additive controller settings (Allgm 1.1.13 and later).
+            local = self.root / '.local/controller-settings.yml'
+            local.parent.mkdir(mode=0o700, exist_ok=True)
+            local.write_text(yaml.safe_dump({'schema': 1, 'settings': private}))
+            local.chmod(0o600)
+        else:
+            data.update(private)
+        settings.write_text(yaml.safe_dump(data))
+        router = {
+            'ansible_connection': 'local',
+            'ansible_python_interpreter': python,
+            'ansible_port': 2222,
+            'ansible_ssh_private_key_file': str(self.identity),
+            'backup_controller_library_root': str(self.work / 'library'),
+        }
+        inventory = {'all': {'children': {'openwrt_router': {'hosts': {'ap-ok': router, 'ap-down': router}}}}}
+        (self.root / 'inventory/20_openwrt.yml').write_text(json.dumps(inventory))
+        self.database = self.work / 'jobs.sqlite3'
+        (self.root / 'config/script_jobs_controller.json').write_text(
+            json.dumps({'database': str(self.database), 'notify_operations': False})
+        )
+        self.env = dict(
+            env,
+            PATH=f'{self.work / "bin"}:{Path(sys.executable).parent}:/usr/bin:/bin:/usr/sbin:/sbin',
+            HOME=str(self.work),
+            TMPDIR=str(self.work),
+            FAKE_SSH_LOG=str(self.work / 'ssh.jsonl'),
+            FAKE_SSH_PARENT=str(self.work / 'ssh-parent.txt'),
+            FAKE_SSH_CONFIG=f'port 2222\nidentityfile {self.identity}\nidentitiesonly yes',
+            FAKE_ROUTER_BIN=str(self.work / 'router-bin'),
+        )
+        self.outputs = []
+
+    def control(self, *arguments):
+        result = run([str(self.root / 'bin/control'), *arguments], env=self.env, cwd=self.work)
+        self.outputs.append(result.stdout + result.stderr)
+        return result
+
+    def bundles(self, host):
+        return sorted((self.storage / 'Confbackups/openwrt/autobackup' / host).glob('controller-auto-*'))
+
+    def collected(self):
+        texts = list(self.outputs)
+        texts += [path.read_text(errors='replace') for path in sorted((self.root / 'logs').glob('*.log'))]
+        if self.database.exists():
+            texts.append(self.database.read_bytes().decode('utf-8', 'replace'))
+        for name in ('checker-argv.jsonl', 'ssh.jsonl'):
+            if (self.work / name).exists():
+                texts.append((self.work / name).read_text())
+        return texts
+
+    def assert_private(self):
+        if not self.private:
+            self.skipTest('Allgm before 1.1.13 reports the archive path and passes the target as arguments')
+        for text in self.collected():
+            for value in (SENTINEL, str(self.storage), self.source, str(self.identity)):
+                self.assertNotIn(value, text)
+
+    def test_backup_success_failure_verbose_and_check_paths(self):
+        first = self.control('openwrt-backup', '--limit', 'openwrt_router')
+        self.assertEqual(first.returncode, 2, first.stdout + first.stderr)
+        self.assertEqual(len(self.bundles('ap-ok')), 1)
+        self.assertEqual(self.bundles('ap-down'), [])
+        verbose = self.control('openwrt-backup', '--limit', 'openwrt_router', '-vvvv')
+        self.assertEqual(verbose.returncode, 2)
+        self.assertIn('EXEC', verbose.stdout)
+        self.assertEqual(len(self.bundles('ap-ok')), 2)
+        check = self.control('openwrt-backup', '--limit', 'openwrt_router', '--check')
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+        preview = self.control('openwrt-backup', '--limit', 'ap-ok', '--retention-preview', '-vvvv')
+        self.assertEqual(preview.returncode, 0, preview.stdout + preview.stderr)
+        (self.work / 'fail-mount').touch()
+        failed = self.control('openwrt-backup', '--limit', 'ap-ok', '-vvvv')
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn('Verify the exact writable backup mount', failed.stdout + failed.stderr)
+        self.assertEqual(len(self.bundles('ap-ok')), 2)
+        database = self.database.read_bytes().decode('utf-8', 'replace')
+        self.assertIn('ap-down', database)
+        self.assert_private()
+
+    def test_ssh_configuration_mismatch_reports_neutral_reason(self):
+        self.env['FAKE_SSH_CONFIG'] = 'port 2222\nidentityfile /different\nidentitiesonly yes'
+        result = self.control('openwrt-backup', '--limit', 'ap-ok', '-vvvv')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Read the OpenWrt archive and package list', result.stdout + result.stderr)
+        self.assertEqual(self.bundles('ap-ok'), [])
+        self.assert_private()
+
+
 if __name__ == '__main__':
     unittest.main()

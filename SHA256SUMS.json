@@ -23,7 +23,7 @@
       "mode": "0644"
     },
     ".github/workflows/ci.yml": {
-      "sha256": "5d5a35eac4f76ac874b1c672764c4e565c26a1f0944b4eea00ea43a49a52294b",
+      "sha256": "1d078e93d39c911d5e4c5bb4802c3467f0800accda24323af86fe68408053c91",
       "mode": "0644"
     },
     ".gitignore": {
@@ -475,11 +475,11 @@
       "mode": "0644"
     },
     "tools/test_installed_addon.py": {
-      "sha256": "325321e46ef4abf4d87a74432f82da9c1f9c9bd1aacde8fc5c155b6e8678c1b8",
+      "sha256": "f43e65d974235c99810a7d2e0732738da9fdf42816a64eab90470c130f7f1e7d",
       "mode": "0644"
     },
     "tools/test_openwrt_backup_addon.py": {
-      "sha256": "619ef63e90d89199643ddad856129f33d08ea60a25a7a42e8ce988c224e7cf38",
+      "sha256": "c33f20353c89f540f0857e603f9193f3d412e105de8552087cb5fb59764c6cad",
       "mode": "0644"
     },
     "tools/zsh_tests/test_zsh_tls_environment.py": {
