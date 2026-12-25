@@ -115,6 +115,9 @@ class OpenWrtAddonBackup(unittest.TestCase):
         shutil.copytree(ALLGM / 'roles/operation_results', project / 'roles/operation_results')
         (project / 'scripts').mkdir(parents=True)
         shutil.copy2(ALLGM / 'scripts/trusted_source.py', project / 'scripts/trusted_source.py')
+        retirement_state = ALLGM / 'scripts/host_retire_state.py'
+        if retirement_state.is_file():
+            shutil.copy2(retirement_state, project / 'scripts')
         library = Path('artifacts/script-library/lib/python/backup_target.py')
         (project / library.parent).mkdir(parents=True)
         shutil.copy2(ALLGM / library, project / library)

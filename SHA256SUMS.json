@@ -479,7 +479,7 @@
       "mode": "0644"
     },
     "tools/test_openwrt_backup_addon.py": {
-      "sha256": "c33f20353c89f540f0857e603f9193f3d412e105de8552087cb5fb59764c6cad",
+      "sha256": "af510ede6128de26361d8d6abd012a88ef780069657196842eba3904a375ff49",
       "mode": "0644"
     },
     "tools/zsh_tests/test_zsh_tls_environment.py": {
