@@ -23,7 +23,7 @@
       "mode": "0644"
     },
     ".github/workflows/ci.yml": {
-      "sha256": "16eb3e0ef4daf5b58b47afa8c71a4191c88f2fedb3ec0ccb364b9a6dc4dfbda0",
+      "sha256": "6aee8bb14f2484f12fa6eaac7f83d48709402803869618bd4d70ac900f6a1acc",
       "mode": "0644"
     },
     ".gitignore": {
@@ -183,7 +183,7 @@
       "mode": "0644"
     },
     "descriptions/commands/openwrt-backup.md": {
-      "sha256": "2cd30f82f28919da3a6ece0c2e6a8f18e5cd4f1269fbd5f9c41ec819e157b0de",
+      "sha256": "026828b98254c7b520b53df9c9b8485e08f7837d892c624c85a3765b4d39bc2f",
       "mode": "0644"
     },
     "descriptions/commands/openwrt-channel.md": {
