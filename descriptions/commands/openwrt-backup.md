@@ -78,7 +78,7 @@ changed key is an error.
     "playbooks/homelab/playbooks/backup/backup_openwrt.yml": "3b6b1a2eb4532c24f2e39644926d3ffc2b296c6778b768a9603092eb6f771a0a",
     "playbooks/homelab/playbooks/backup/tasks/openwrt_collect.yml": "926c90a69074fa11be7a57d6fdd6f08ab1b625beb590f3f56e71d77a37862ecf",
     "playbooks/homelab/playbooks/backup/tasks/openwrt_router.yml": "5dcac01442ab4965659d9d6bf787cb3b17df32a353dba0b3b27ad331368bd95a",
-    "scripts/trusted_source.py": "5e296ea2f11789ab3aad45cf8a2b884e4d74abdd4c9145302642c905b83ef8af"
+    "scripts/trusted_source.py": "55464064faddee5a994ebcce1834c624228ae253e75b368fab5226044f4c4a4a"
   },
   "i18n": {
     "de": {

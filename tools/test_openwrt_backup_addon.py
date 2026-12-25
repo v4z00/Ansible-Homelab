@@ -62,12 +62,17 @@ open(sys.argv[2], 'wb').write(payload)
 open(os.path.join(os.environ['FAKE_REFERENCE'], os.environ['FAKE_ROUTER'] + '.tar.gz'), 'wb').write(payload)
 """
 
-FAKE_CHECKER = """import sys
+# Accepts both shared mount-check contracts: Allgm 1.1.12 passes the target as
+# arguments, Allgm 1.1.13 and later as JSON on stdin (--target-stdin).
+FAKE_CHECKER = """import json, sys
 args = sys.argv[1:]
 if args[:1] == ['--mount-fd']:
     args = args[2:]
 if '--read-only' in args:
     args.remove('--read-only')
+if args == ['--target-stdin']:
+    target = json.loads(sys.stdin.read())
+    sys.exit(0 if target == {{'path': {storage!r}, 'source': 'fixture:/data', 'fstype': 'fixturefs'}} else 1)
 sys.exit(0 if args == ['--source=fixture:/data', '--fstype=fixturefs', '--', {storage!r}] else 1)
 """
 
@@ -110,6 +115,9 @@ class OpenWrtAddonBackup(unittest.TestCase):
         shutil.copytree(ALLGM / 'roles/operation_results', project / 'roles/operation_results')
         (project / 'scripts').mkdir(parents=True)
         shutil.copy2(ALLGM / 'scripts/trusted_source.py', project / 'scripts/trusted_source.py')
+        retirement_state = ALLGM / 'scripts/host_retire_state.py'
+        if retirement_state.is_file():
+            shutil.copy2(retirement_state, project / 'scripts')
         library = Path('artifacts/script-library/lib/python/backup_target.py')
         (project / library.parent).mkdir(parents=True)
         shutil.copy2(ALLGM / library, project / library)
